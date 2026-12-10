@@ -1,0 +1,26 @@
+# Local configuration (folders on this machine)
+config/paths.yaml
+
+# Data are never versioned; ICESat-2 .h5 files are never kept on disk
+data/
+*.h5
+*.parquet
+*.nc
+*.npz
+*.npy
+*.pkl
+
+# Rendered intermediates
+results/figures/*.svg
+results/figures/*.rds
+results/logs/
+
+# Python and LaTeX build files
+__pycache__/
+*.pyc
+.pytest_cache/
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz

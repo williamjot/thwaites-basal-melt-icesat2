@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite it as below."
+title: "thwaites-basal-melt-icesat2: ICESat-2 Lagrangian basal melt near the grounding line of Thwaites Glacier, 2019-2026"
+type: software
+authors:
+  - family-names: Jota
+    given-names: William
+    affiliation: "Institute of Geosciences, University of Brasília"
+date-released: 2026-12-10
+keywords:
+  - ICESat-2
+  - Thwaites Glacier
+  - basal melt
+  - grounding line
+  - Antarctica

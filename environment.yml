@@ -1,0 +1,32 @@
+# Python environment used to run the workflow (versions as tested, Python 3.11).
+# R 4.6.1 for the figures, with: ggplot2 4.0.3, patchwork 1.3.2, dplyr 1.2.1, tidyr 1.3.2,
+# readr 2.2.0, sf 1.1.3, scales 1.4.0, tibble 3.3.1, viridisLite 0.4.3, RColorBrewer 1.1.3,
+# svglite 2.2.2, ragg 1.5.2, png 0.1.9
+name: thwaites-basal-melt
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - numpy=2.2
+  - pandas=3.0
+  - xarray=2026.2
+  - scipy=1.13
+  - rasterio=1.4
+  - shapely=2.0
+  - pyproj=3.7
+  - geopandas=1.1
+  - affine
+  - h5py=3.16
+  - netcdf4=1.7
+  - pyarrow=22
+  - zarr
+  - requests
+  - certifi
+  - pyyaml
+  - matplotlib=3.9
+  - pytest
+  - pip
+  - pip:
+      - earthaccess==0.16.0
+      - harmony-py
+      - pyTMD==3.0.9

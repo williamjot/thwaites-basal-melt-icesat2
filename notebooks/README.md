@@ -16,3 +16,5 @@ Oito cadernos Jupyter, em português, que explicam como este repositório estima
 **Como rodar**: abra a partir desta pasta (`notebooks/`), porque os cadernos leem `../results/tables`. Dependências: `numpy`, `pandas`, `matplotlib`, `scipy`. Os cadernos já vêm executados.
 
 **O que os cadernos não são**: não reproduzem o `workflow/` (que depende de dados em `lingua_data` e do projeto irmão), e os exemplos sintéticos simplificam a realidade de propósito.
+
+A pasta [`estudo/`](estudo/README.md) tem um caderno de física e matemática e um de estatística, com exercícios de código e conferência automática. Comece por ela se o objetivo é aprender os métodos.

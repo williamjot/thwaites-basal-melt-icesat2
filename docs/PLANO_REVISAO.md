@@ -44,6 +44,7 @@ Fase 4  consolidação e revisão cruzada final ── C1
       plano. Estrutura atual descrita fielmente; arquitetura-alvo **proposta**, a aprovar pelo
       autor na Fase 2.
 - [ ] O autor revisa e aprova (ou muda) o `AGENTS.md`.
+- [ ] O autor reconcilia `main` com este branch (sem ancestral comum hoje).
 
 ### Fase 1: inventário (só leitura, em paralelo)
 

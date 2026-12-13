@@ -30,8 +30,9 @@ euleriana (L13) como controle independente. Descrição em `README.md`; método 
 - **Avaliação crítica sem amenizar.** Se um script é frágil, desorganizado ou não sustenta uma
   conclusão publicável, diga isso e diga o risco concreto: reprodutibilidade, erro sistemático,
   argumento que não passaria numa revisão. "Já funciona" não é "está correto".
-- **O artigo de 2026 (SimBGf) é histórico, não âncora.** Nenhum parâmetro ou resultado se
-  justifica por "foi o que o artigo fez". Cada escolha se justifica pelo próprio mérito, de
+- **Nenhum trabalho anterior é âncora** (nem o artigo SimBGf de 2026 nem Meng et al. 2025, cujo
+  método a réplica do irmão reproduz): nenhum parâmetro ou resultado se justifica por "foi o
+  que o artigo fez". Cada escolha se justifica pelo próprio mérito, de
   preferência por avaliação empírica (validação cruzada, teste de sensibilidade).
 - **Nunca esconda limitação conhecida.** As limitações estão em "Known limitations" do
   `README.md` e em `docs/metodos/metodos.md`. Cite-as quando o resultado em discussão depender
@@ -90,7 +91,18 @@ Fatos que condicionam qualquer mudança:
   scripts carregam código dele com `load_external`: L03 (`40_meng_replica`) e L13
   (`28b_caixa_aterramento`) (`workflow/02_hydrostatic_error/L03_hydrostatic_error.py:33`,
   `workflow/04_flux_box/L13_flux_gate_subboxes.py:24`). `load_external` acha o arquivo pelo
-  nome (`src/tbm/steps.py:50`): renomear ou mover esses scripts no irmão quebra L03 e L13 aqui.
+  nome (`src/tbm/steps.py:50-56`). **Hoje L03 e L13 não acham o código externo.** Esses scripts
+  já foram renomeados e movidos no irmão: a busca
+  `find "<THWAITES-PROJECT>" \( -name "40_meng_replica*.py" -o -name "28b_caixa_aterramento*.py" \) -not -path "*/__pycache__/*"`
+  (feita em 2026-12-13) não devolve nada, e os arquivos estão em
+  `thwaites-dynamic-thinning/arquivo/experimentos/derretimento_basal/replicar_meng2025.py` e
+  `thwaites-dynamic-thinning/arquivo/experimentos/linha_aterramento/balancear_caixa_aterramento.py`.
+  `load_external` levanta `FileNotFoundError` (`src/tbm/steps.py:55-56`), então L03 e L13 não
+  rodam. A confirmação completa e as opções de correção vêm da tarefa I2b.
+- **Histórico do git.** O branch `williamjot/revisao-cientifica-derretimento-basal` e este não
+  têm ancestral comum com `main` (`git merge-base HEAD main` sai com código 1; são 8 commits
+  contra 4, com as mesmas mensagens e hashes diferentes). O autor decidiu que a revisão parte
+  deste branch; antes de qualquer PR, ele reconcilia o `main`.
 - **Etapas se chamam pelo identificador.** `load_step("L5")` acha `workflow/*/L05_*.py`
   (`src/tbm/steps.py:30-39`; a busca é a do `glob` na linha 35). Hoje o identificador faz parte do nome do arquivo; tirar o número
   do nome exige mudar `steps.py` e `tests/test_layout.py`.
@@ -204,7 +216,7 @@ cp config/paths.example.yaml config/paths.yaml   # depois edite as três pastas
 PYTHONDONTWRITEBYTECODE=1 pytest -q -p no:cacheprovider tests   # testes de organização (4 testes)
 bash figures/run_all.sh                      # renderiza as figuras R em results/figures (precisa de R)
 python figures/basal_melt/report_figures.py  # figuras rel_*.pdf em results/figures, com cópia em Report/figuras (lê só results/)
-python workflow/<pasta>/<etapa>.py           # cada etapa; o comando exato está no cabeçalho do script
+python workflow/<pasta>/<etapa>.py           # cada etapa (comando exato no cabeçalho); NÃO funciona hoje para L03 e L13: o código externo foi movido no irmão (ver 4a)
 ```
 
 A etapa L13 roda com `CAIXA_PORTA_MEDIDA=1 CAIXA_NBOOT=50` (`README.md:73`). Rodar qualquer

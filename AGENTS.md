@@ -139,8 +139,7 @@ Regras de organização propostas (as mesmas do irmão):
   (aí os identificadores L02…L13 são preservados, ligando cada nome novo ao antigo);
   **testes de organização e de integridade**.
 
-Nome do pacote (decisão do autor): **A)** `derretimento_basal`; **B)** `thwaites_derretimento`
-(paralelo a `thwaites_dyn` do irmão). Hoje é `tbm`.
+Nome do pacote: `derretimento_basal` (decisão do autor, 2026-12-13). Hoje é `tbm`.
 
 Correspondência proposta, nome atual → nome-alvo (os nomes-alvo são sugestões):
 
@@ -161,7 +160,7 @@ Correspondência proposta, nome atual → nome-alvo (os nomes-alvo são sugestõ
 | Atual | Alvo proposto |
 |---|---|
 | `workflow/` | `scripts/` (pastas temáticas acima) — ou manter `workflow/`, por convenção do Snakemake |
-| `src/tbm/` | `src/<pacote>/` |
+| `src/tbm/` | `src/derretimento_basal/` |
 | `results/tables`, `figure_data`, `figures` | `resultados/tabelas`, `dados_figuras`, `figuras` — ou manter `results/` |
 | `figures/` | `figuras/` |
 | `Report/` | `relatorio/` |

@@ -43,7 +43,7 @@ Fase 4  consolidação e revisão cruzada final ── C1
 - [x] `AGENTS.md` adaptado do irmão, com `CLAUDE.md` e `GEMINI.md` apontando para ele, e este
       plano. Estrutura atual descrita fielmente; arquitetura-alvo **proposta**, a aprovar pelo
       autor na Fase 2.
-- [ ] O autor revisa e aprova (ou muda) o `AGENTS.md`.
+- [x] O autor revisa e aprova (ou muda) o `AGENTS.md` (aprovado em 2026-12-13).
 - [ ] O autor reconcilia `main` com este branch (sem ancestral comum hoje).
 
 ### Fase 1: inventário (só leitura, em paralelo)

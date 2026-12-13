@@ -99,10 +99,10 @@ Fatos que condicionam qualquer mudança:
   `thwaites-dynamic-thinning/arquivo/experimentos/linha_aterramento/balancear_caixa_aterramento.py`.
   `load_external` levanta `FileNotFoundError` (`src/tbm/steps.py:55-56`), então L03 e L13 não
   rodam. A confirmação completa e as opções de correção vêm da tarefa I2b.
-- **Histórico do git.** O branch `williamjot/revisao-cientifica-derretimento-basal` e este não
-  têm ancestral comum com `main` (`git merge-base HEAD main` sai com código 1; são 8 commits
-  contra 4, com as mesmas mensagens e hashes diferentes). O autor decidiu que a revisão parte
-  deste branch; antes de qualquer PR, ele reconcilia o `main`.
+- **Histórico do git.** `origin/main` agora aponta para `d19b8cc`, que é ancestral deste branch
+  (reconciliado pelo autor em 2026-12-13). O `main` antigo, `4ac2752`, tinha árvore idêntica à
+  de `660d88c` (`git diff --stat 4ac2752 660d88c` sai vazio). O ref `main` local do checkout
+  principal ainda aponta para `4ac2752`; atualizá-lo é ação do autor.
 - **Etapas se chamam pelo identificador.** `load_step("L5")` acha `workflow/*/L05_*.py`
   (`src/tbm/steps.py:30-39`; a busca é a do `glob` na linha 35). Hoje o identificador faz parte do nome do arquivo; tirar o número
   do nome exige mudar `steps.py` e `tests/test_layout.py`.
@@ -130,7 +130,7 @@ no repositório irmão. O resto é proposta.
 Regras de organização propostas (as mesmas do irmão):
 
 - **Script = orquestração.** Nenhum script importa outro; código compartilhado vai para a
-  biblioteca em `src/<pacote>/`. (Hoje as etapas se importam entre si por `load_step`; essa
+  biblioteca em `src/derretimento_basal/`. (Hoje as etapas se importam entre si por `load_step`; essa
   mudança é a mais cara e pode ficar para depois dos nomes.)
 - **Nome = verbo no infinitivo + objeto**, sem número.
 - **Parâmetros em `config/<pasta>.yaml`**, uma seção por script.

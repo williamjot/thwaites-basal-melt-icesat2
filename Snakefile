@@ -69,3 +69,8 @@ rule L11:
 rule L13:
     output: TAB + "/L13/caixa_resumo_L13.csv"
     shell: "CAIXA_PORTA_MEDIDA=1 CAIXA_NBOOT=50 python workflow/caixa_fluxo/dividir_caixa_fluxo.py"
+
+rule L90:
+    input: TAB + "/L11_faixas.csv", TAB + "/L8_curva.csv", TAB + "/L8_caixa.csv"
+    output: TAB + "/L5_faixas_total_lingua.csv", TAB + "/L5_faixas_lingua_sensibilidade.csv", TAB + "/L5b_periodos_lingua.csv"
+    shell: "python workflow/exportacao/exportar_tabelas_derivadas.py"

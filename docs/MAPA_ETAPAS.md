@@ -4,6 +4,7 @@ Correspondência entre os identificadores do pré-registro (L02…L13), os nomes
 com o identificador no nome) e os nomes novos (verbo no infinitivo + objeto, sem número). A fonte
 da correspondência identificador → arquivo, para o código, é `src/derretimento_basal/mapa_etapas.py`;
 `tests/test_layout.py` confere que este arquivo, o `Snakefile` e o dicionário concordam.
+L90 não é etapa do pré-registro: só exporta tabelas e dados de figura que antes não tinham gravador (tarefa E3).
 Os identificadores não são contínuos: L01 é o inventário de dados e L04 é um estágio dentro de L05
 (`docs/preregistration.md`).
 
@@ -24,6 +25,7 @@ código (`load_step`). Nada aqui é uma tabela de resultado: não há número ne
 | `L09` | `L09_grounding_line_crossing.py` | `cruzar_linha_aterramento.py` | `workflow/derretimento/` | `<irmao>/data/interim/caixa/geometria.nc`; código de L05c por `load_step` | `<lingua>/interim/L9_segmentos.parquet`, `L9_celulas_*.csv`; `results/tables/L9_faixas.csv` |
 | `L11` | `L11_melt_by_period.py` | `estimar_derretimento_por_periodo.py` | `workflow/derretimento/` | `L10_segmentos.parquet`, `L10_celulas.parquet` (etapa L10); `L2_celulas.parquet` (etapa L02); `<irmao>/data/interim/caixa/geometria.nc`; código de L10 e L09 por `load_step` | `<lingua>/interim/L11_*`; `results/tables/L11_origem.csv`, `L11_faixas.csv`, `L11_delta.csv` |
 | `L13` | `L13_flux_gate_subboxes.py` | `dividir_caixa_fluxo.py` | `workflow/caixa_fluxo/` | `<irmao>/data/interim/caixa/geometria.nc`, `pontos.parquet`; módulo `caixa_aterramento` (copiado do irmão) | `results/tables/L13/` (`CAIXA_PORTA_MEDIDA=1 CAIXA_NBOOT=50`) |
+| `L90` | (não havia script) | `exportar_tabelas_derivadas.py` | `workflow/exportacao/` | `results/tables/L11_faixas.csv`, `L8_curva.csv`, `L8_caixa.csv`; `<lingua>/interim/L5_celulas_{total,semcorr}_lingua.csv`, `L5_celulas_p1.csv`, `L5_celulas_p2.csv`, `L8_celulas_total_com_g-1.csv` | `results/figure_data/L8_curva.csv`, `L8_caixa.csv`, `l11_faixas.csv`, `l8_celulas.csv`, `lingua_celulas.csv`; `results/tables/L5_faixas_total_lingua.csv`, `L5_faixas_lingua_sensibilidade.csv`, `L5b_periodos_lingua.csv` |
 
 ## Módulos copiados do repositório irmão
 

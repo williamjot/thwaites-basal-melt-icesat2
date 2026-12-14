@@ -10,7 +10,7 @@ Outputs: <lingua_data>/interim/L11_*; results/tables/L11_origem.csv, L11_faixas.
 Criteria: docs/preregistration.md, phase 3
 
 Run (from the repository root):
-    python workflow/03_basal_melt/L11_melt_by_period.py
+    python workflow/derretimento/estimar_derretimento_por_periodo.py
 """
 from __future__ import annotations
 
@@ -21,13 +21,13 @@ import pandas as pd
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
-from tbm import paths  # noqa: E402
-from tbm.steps import load_step  # noqa: E402
+from derretimento_basal import paths  # noqa: E402
+from derretimento_basal.steps import load_step  # noqa: E402
 
 
 L10 = load_step("L10")
 L9 = load_step("L9")
-L5, m40 = L10.L5, L10.m40
+L5, meng = L10.L5, L10.meng
 K, RHO_I, BOX, CEL, INT, TAB = L5.K, L5.RHO_I, L5.BOX, L5.CEL, L5.INT, L5.TAB
 G_JK = 5
 PER = {
@@ -51,18 +51,18 @@ def div_grade(anos):
     pts = np.c_[GY.ravel(), GX.ravel()]
     vx = RegularGridInterpolator((Y, X), VX.mean(0), bounds_error=False)(pts).reshape(GX.shape)
     vy = RegularGridInterpolator((Y, X), VY.mean(0), bounds_error=False)(pts).reshape(GX.shape)
-    return m40.div_plano(vx, vy, CEL)
+    return meng.div_plano(vx, vy, CEL)
 
 
 def smb_media(xc, yc, t0, t1):
     """SMB médio (m gelo/a) em [t0, t1): RACMO 2019–22, GEMB + viés (RACMO−GEMB 2019–22) depois; 2026 → 2025."""
     import xarray as xr
-    t_s, smb_r, _, _, vies = m40.smb_e_firn(xc, yc)
-    g = xr.open_dataset(m40.GEMB)
+    t_s, smb_r, _, _, vies = meng.smb_e_firn(xc, yc)
+    g = xr.open_dataset(meng.GEMB)
     gxx, gyy = np.meshgrid(g.x.values, g.y.values)
     A = g.accum_SMB.values.reshape(len(g.time), -1)
     okg = np.isfinite(A).all(0)
-    ig, wg = m40._idw(gxx.ravel()[okg], gyy.ravel()[okg], xc, yc)
+    ig, wg = meng._idw(gxx.ravel()[okg], gyy.ravel()[okg], xc, yc)
     acc = (A[:, okg][:, ig] * wg[None]).sum(-1)
     t_g = g.time.values
     tm = 0.5 * (t_g[1:] + t_g[:-1])
@@ -211,7 +211,7 @@ def main() -> int:
     G = pd.read_parquet(INT / "L10_celulas.parquet")
     conc, ncel = validar_regra(G)
     pd.DataFrame([dict(concordancia=conc, n_celulas=ncel, passa=conc >= 0.9)]).to_csv(TAB / "L11_origem.csv", index=False)
-    vel = m40.Velocidade("linear")
+    vel = meng.Velocidade("linear")
     geo = xr.open_dataset(paths.PROJECT / "data" / "interim" / "caixa" / "geometria.nc")
     X, Y = np.meshgrid(geo.x.values, geo.y.values)
     okg = np.isfinite(geo.d_uni.values)

@@ -9,7 +9,7 @@ Outputs: <lingua_data>/interim/L6a_atl06.parquet
 Criteria: docs/preregistration.md, phase 2
 
 Run (from the repository root):
-    python workflow/01_preprocessing/L06a_atl06_base.py
+    python workflow/preparo/montar_base_atl06.py
 """
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ import pandas as pd
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
-from tbm import paths  # noqa: E402
+from derretimento_basal import paths  # noqa: E402
 
 STORE = paths.PROJECT / "data" / "atl06_plataforma" / "granulos"
 BOX = (-1625e3, -1495e3, -530e3, -435e3)

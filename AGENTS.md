@@ -68,51 +68,47 @@ Conferida em 2026-12-13 no branch `williamjot/fase0-agents` (cópia do branch
 `williamjot/revisao-cientifica-derretimento-basal`).
 
 ```
-workflow/           etapas da análise, um script por etapa; os nomes ainda estão em inglês
-  01_preprocessing/       L02, L06a, L10
-  02_hydrostatic_error/   L03, L03b
-  03_basal_melt/          L05, L05c, L08, L09, L11
-  04_flux_box/            L13
-src/tbm/            paths.py (caminhos), steps.py (load_step, load_external)
+workflow/           etapas da análise, um script por etapa (verbo + objeto, sem número)
+  preparo/                L02, L06a, L10
+  erro_hidrostatico/      L03, L03b
+  derretimento/           L05, L05c, L08, L09, L11
+  caixa_fluxo/            L13
+src/derretimento_basal/   paths.py, steps.py + mapa_etapas.py (load_step), e o código copiado do irmão:
+                          metodo_meng2025.py, caixa_aterramento.py, massa_firn_gia.py, massa_entrada_saida.py
 results/            tables/ (CSV de resultados), figure_data/ (CSV lidos pelas figuras), figures/
 figures/            basal_melt/ (scripts R e report_figures.py), lib/ (estilo), run_all.sh
-docs/               decisions.md, preregistration.md, script_index.csv, metodos/metodos.md
+docs/               decisions.md, preregistration.md, script_index.csv, MAPA_ETAPAS.md, metodos/metodos.md
 Report/             relatorio.tex, relatorio.pdf e figuras/ (relatório técnico)
 notebooks/          cadernos 00–07 sobre as tabelas reais; estudo/ (trilha de exercícios)
-resources/          relevo_1km.csv (relevo sombreado sob os mapas)
-tests/              test_layout.py
+resources/          relevo_1km.csv (relevo sombreado sob os mapas), caixa_porta_medida_resumo.csv (do irmão; ORIGEM.md)
+tests/              test_layout.py, test_copias_irmao.py, hashes_ast_origem.csv
 config/             paths.example.yaml (copiar para paths.yaml, não versionado)
 ```
 
 Fatos que condicionam qualquer mudança:
 
-- **Dependência do repositório irmão.** `src/tbm/paths.py:41` lê `project_dir`
-  (= `thwaites-dynamic-thinning`, via `config/paths.yaml` ou a variável `PROJECT_DIR`). Dois
-  scripts carregam código dele com `load_external`: L03 (`40_meng_replica`) e L13
-  (`28b_caixa_aterramento`) (`workflow/02_hydrostatic_error/L03_hydrostatic_error.py:33`,
-  `workflow/04_flux_box/L13_flux_gate_subboxes.py:24`). `load_external` acha o arquivo pelo
-  nome (`src/tbm/steps.py:50-56`). **Hoje L03 e L13 não acham o código externo.** Esses scripts
-  já foram renomeados e movidos no irmão: a busca
-  `find "<THWAITES-PROJECT>" \( -name "40_meng_replica*.py" -o -name "28b_caixa_aterramento*.py" \) -not -path "*/__pycache__/*"`
-  (feita em 2026-12-13) não devolve nada, e os arquivos estão em
-  `thwaites-dynamic-thinning/arquivo/experimentos/derretimento_basal/replicar_meng2025.py` e
-  `thwaites-dynamic-thinning/arquivo/experimentos/linha_aterramento/balancear_caixa_aterramento.py`.
-  `load_external` levanta `FileNotFoundError` (`src/tbm/steps.py:55-56`), então L03 e L13 não
-  rodam. A confirmação completa e as opções de correção vêm da tarefa I2b.
+- **Código do repositório irmão trazido para cá (tarefa E1, 2026-12-14).** O que L03 e L13 carregavam
+  com `load_external` agora é versionado em `src/derretimento_basal/` (`metodo_meng2025.py`,
+  `caixa_aterramento.py`, `massa_firn_gia.py`, `massa_entrada_saida.py`), copiado do commit
+  `2cfca43483d6a5d61841684f013c42366062c9cc` do irmão, com o corpo das funções inalterado
+  (`tests/hashes_ast_origem.csv`, conferido por `tests/test_copias_irmao.py`). `load_external` foi
+  removido. O irmão continua sendo lido por **dados** (`project_dir`): ATL06, grades, `geometria.nc`.
+  O código que reproduz Meng et al. (2025) leva isso escrito no cabeçalho e em cada função.
 - **Histórico do git.** `origin/main` agora aponta para `d19b8cc`, que é ancestral deste branch
   (reconciliado pelo autor em 2026-12-13). O `main` antigo, `4ac2752`, tinha árvore idêntica à
   de `660d88c` (`git diff --stat 4ac2752 660d88c` sai vazio). O ref `main` local do checkout
   principal ainda aponta para `4ac2752`; atualizá-lo é ação do autor.
-- **Etapas se chamam pelo identificador.** `load_step("L5")` acha `workflow/*/L05_*.py`
-  (`src/tbm/steps.py:30-39`; a busca é a do `glob` na linha 35). Hoje o identificador faz parte do nome do arquivo; tirar o número
-  do nome exige mudar `steps.py` e `tests/test_layout.py`.
+- **Etapas se chamam pelo identificador.** `load_step("L5")` acha o script pelo dicionário explícito
+  `src/derretimento_basal/mapa_etapas.py`, não mais pelo prefixo do nome. Mudar o nome de um script
+  exige mudar o dicionário, `docs/MAPA_ETAPAS.md` e o `Snakefile`; `tests/test_layout.py` confere
+  que os três concordam.
 - **Dados grandes ficam fora do repositório** (`lingua_data`, `project_dir`, `workspace_dir`,
-  em `config/paths.yaml`; `src/tbm/paths.py:38-42`). Nada aqui roda sem essas pastas.
+  em `config/paths.yaml`; `src/derretimento_basal/paths.py:38-42`). Nada aqui roda sem essas pastas.
 - **Cada script abre com um cabeçalho** que inclui a linha `Run (from the repository root):`,
   exigida por `tests/test_layout.py` (`test_headers_have_run_line`).
-- **Não há `Snakefile`, nem `config/<pasta>.yaml`, nem `docs/MAPA_ETAPAS.md`.** A ordem de
-  execução está na tabela "Workflow" do `README.md`, e a correspondência entre nomes antigos e
-  atuais em `docs/script_index.csv`.
+- **`Snakefile` e `docs/MAPA_ETAPAS.md`** dão a ordem e a correspondência entre identificadores e
+  nomes. O `Snakefile` só descreve ordem e dependências; não foi executado (snakemake não instalado
+  no ambiente da tarefa E1). Não há `config/<pasta>.yaml`.
 - **Os identificadores não são contínuos.** Os scripts têm L02, L03, L03b, L05, L05c, L06a, L08,
   L09, L10, L11 e L13. L01 é o inventário de dados (`docs/preregistration.md:9`) e L04 é um
   estágio dentro de `L05` (`L05_tongue_basal_melt.py:39`). Os identificadores aparecem em
@@ -139,7 +135,7 @@ Regras de organização propostas (as mesmas do irmão):
   (aí os identificadores L02…L13 são preservados, ligando cada nome novo ao antigo);
   **testes de organização e de integridade**.
 
-Nome do pacote: `derretimento_basal` (decisão do autor, 2026-12-13). Hoje é `tbm`.
+Nome do pacote: `derretimento_basal` (decisão do autor, 2026-12-13). Renomeado de `tbm` na tarefa E1.
 
 Correspondência proposta, nome atual → nome-alvo (os nomes-alvo são sugestões):
 
@@ -160,7 +156,7 @@ Correspondência proposta, nome atual → nome-alvo (os nomes-alvo são sugestõ
 | Atual | Alvo proposto |
 |---|---|
 | `workflow/` | `scripts/` (pastas temáticas acima) — ou manter `workflow/`, por convenção do Snakemake |
-| `src/tbm/` | `src/derretimento_basal/` |
+| `src/tbm/` | `src/derretimento_basal/` (feito na E1) |
 | `results/tables`, `figure_data`, `figures` | `resultados/tabelas`, `dados_figuras`, `figuras` — ou manter `results/` |
 | `figures/` | `figuras/` |
 | `Report/` | `relatorio/` |
@@ -212,10 +208,10 @@ Todos a partir da raiz do repositório. Não há `Snakefile`, nem `pip install -
 ```
 conda env create -f environment.yml          # cria o ambiente thwaites-basal-melt
 cp config/paths.example.yaml config/paths.yaml   # depois edite as três pastas
-PYTHONDONTWRITEBYTECODE=1 pytest -q -p no:cacheprovider tests   # testes de organização (4 testes)
+PYTHONDONTWRITEBYTECODE=1 pytest -q -p no:cacheprovider tests   # testes de organização e de cópia do irmão
 bash figures/run_all.sh                      # renderiza as figuras R em results/figures (precisa de R)
 python figures/basal_melt/report_figures.py  # figuras rel_*.pdf em results/figures, com cópia em Report/figuras (lê só results/)
-python workflow/<pasta>/<etapa>.py           # cada etapa (comando exato no cabeçalho); NÃO funciona hoje para L03 e L13: o código externo foi movido no irmão (ver 4a)
+python workflow/<pasta>/<etapa>.py           # cada etapa (comando exato no cabeçalho)
 ```
 
 A etapa L13 roda com `CAIXA_PORTA_MEDIDA=1 CAIXA_NBOOT=50` (`README.md:73`). Rodar qualquer

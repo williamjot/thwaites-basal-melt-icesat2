@@ -10,7 +10,7 @@ Outputs: <lingua_data>/interim/L3_pontos.parquet; results/tables/L3_curva.csv, L
 Criteria: docs/preregistration.md, L3
 
 Run (from the repository root):
-    python workflow/02_hydrostatic_error/L03_hydrostatic_error.py [--mare]   (--mare rebuilds the tide cache)
+    python workflow/erro_hidrostatico/avaliar_erro_hidrostatico.py [--mare]   (--mare rebuilds the tide cache)
 """
 from __future__ import annotations
 
@@ -22,18 +22,18 @@ import pandas as pd
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
-from tbm import paths  # noqa: E402
-from tbm.steps import load_external  # noqa: E402
+from derretimento_basal import paths  # noqa: E402
+from derretimento_basal import metodo_meng2025  # noqa: E402
 
 MCORDS = paths.WORKSPACE / "data" / "validation" / "mcords"
 GL = paths.WORKSPACE / "data" / "grounding" / "processed" / "InSAR_GL_ASE_v02.1.gpkg"
 TIDE_DIR = paths.WORKSPACE / "data" / "tide_models"
 INT = paths.INTERIM
 TAB = paths.TABLES
-m40 = load_external("40_meng_replica")
-m40.configurar("twgt")
+meng = metodo_meng2025   # reprodução direta de Meng et al. (2025); ver o cabeçalho do módulo
+meng.configurar("twgt")
 
-K, MDT = m40.K, -1.65
+K, MDT = meng.K, -1.65
 BOX = (-1625e3, -1495e3, -530e3, -435e3)
 PASSO = 100.0
 BINS = np.arange(-5.0, 30.01, 1.0)          # km
@@ -101,7 +101,7 @@ def distancia_gl(R: pd.DataFrame) -> np.ndarray:
     gl = gpd.read_file(GL).to_crs(3031)
     gl["ano"] = pd.to_datetime(gl.Date_1).dt.year
     gl = gl[gl.intersects(shapely.box(BOX[0] - 20e3, BOX[2] - 20e3, BOX[1] + 20e3, BOX[3] + 20e3))]
-    X, Y, VX, VY, _ = m40._vel_campos()
+    X, Y, VX, VY, _ = meng._vel_campos()
     ivx = RegularGridInterpolator((Y, X), VX.mean(0), bounds_error=False)
     ivy = RegularGridInterpolator((Y, X), VY.mean(0), bounds_error=False)
     out = np.full(len(R), np.nan)
@@ -140,10 +140,10 @@ def main() -> int:
         (INT / "L3_mare.parquet").unlink()
     R["T"] = mare(R)
     R["geoide"] = geoide(R)
-    t_s, smb, t_f, fac, _ = m40.smb_e_firn(R.x.values, R.y.values)
+    t_s, smb, t_f, fac, _ = meng.smb_e_firn(R.x.values, R.y.values)
     R["fac"] = fac[(t_f >= 2019.0) & (t_f < 2020.0)].mean(0)
     R["d"] = distancia_gl(R)
-    m = __import__("xarray").open_dataset(m40.OUT / "mascara.nc")
+    m = __import__("xarray").open_dataset(meng.OUT / "mascara.nc")
     R["v"] = m.v.interp(x=("p", R.x.values), y=("p", R.y.values), method="nearest").values
     R["teis"] = m.teis.astype("int8").interp(x=("p", R.x.values), y=("p", R.y.values), method="nearest").values.astype(bool)
     R["fb"] = R.s - R.geoide - MDT - R["T"]

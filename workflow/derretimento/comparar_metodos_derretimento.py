@@ -9,7 +9,7 @@ Outputs: <lingua_data>/interim/L8_celulas_*.csv; results/tables/L8_curva.csv, L8
 Criteria: docs/preregistration.md, phase 2
 
 Run (from the repository root):
-    python workflow/03_basal_melt/L08_melt_alternative_methods.py
+    python workflow/derretimento/comparar_metodos_derretimento.py
 """
 from __future__ import annotations
 
@@ -21,13 +21,13 @@ from scipy.optimize import least_squares
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
-from tbm import paths  # noqa: E402
-from tbm.steps import load_step  # noqa: E402
+from derretimento_basal import paths  # noqa: E402
+from derretimento_basal.steps import load_step  # noqa: E402
 
 
 L5c = load_step("L5c")
 L5 = L5c.L5
-m40, K, RHO_I, BOX, CEL = L5c.m40, L5c.K, L5c.RHO_I, L5c.BOX, L5c.CEL
+meng, K, RHO_I, BOX, CEL = L5c.meng, L5c.K, L5c.RHO_I, L5c.BOX, L5c.CEL
 INT, TAB = L5c.INT, L5c.TAB
 PER = dict(L5c.PERIODOS)
 PER["total"] = dict(t0=2019.0, t1=2024.0, ciclos=[2, 3], anos=[2019, 2020, 2021, 2022])
@@ -88,7 +88,7 @@ def main() -> int:
     gx = np.arange(BOX[0] + CEL / 2, BOX[1], CEL)
     gy = np.arange(BOX[2] + CEL / 2, BOX[3], CEL)
     GX, GY = np.meshgrid(gx, gy)
-    t_s, smb_all, _, _, _ = m40.smb_e_firn(GX.ravel(), GY.ravel())
+    t_s, smb_all, _, _, _ = meng.smb_e_firn(GX.ravel(), GY.ravel())
 
     linhas, cel = [], {}
     for per in ("total", "p1", "p2"):
@@ -136,7 +136,7 @@ def main() -> int:
     gelo = g.thw.values & (g.bm_mask.values != 0)
     du, st = g.d_uni.values, g.setor.values
     tr = np.isin(st, range(0, 8))
-    Rb = pd.read_csv(paths.PROJECT / "outputs" / "tables" / "caixa_porta_medida_resumo.csv")
+    Rb = pd.read_csv(paths.RESOURCES / "caixa_porta_medida_resumo.csv")
     Rb = Rb[Rb.cenario.str.contains("ICESat")].set_index("caixa")
     X, Y = np.meshgrid(g.x.values, g.y.values)
     from scipy.interpolate import NearestNDInterpolator

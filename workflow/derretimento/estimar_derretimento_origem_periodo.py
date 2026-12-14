@@ -11,7 +11,7 @@ Outputs: <lingua_data>/interim/L5c_x21.parquet (advection cache), L5c_celulas_<p
 Criteria: docs/preregistration.md, L5c
 
 Run (from the repository root):
-    python workflow/03_basal_melt/L05c_melt_by_period_origin.py
+    python workflow/derretimento/estimar_derretimento_origem_periodo.py
 """
 from __future__ import annotations
 
@@ -22,11 +22,11 @@ import pandas as pd
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
-from tbm.steps import load_step  # noqa: E402
+from derretimento_basal.steps import load_step  # noqa: E402
 
 
 L5 = load_step("L5")
-m40, K, RHO_I, BOX, CEL = L5.m40, L5.K, L5.RHO_I, L5.BOX, L5.CEL
+meng, K, RHO_I, BOX, CEL = L5.meng, L5.K, L5.RHO_I, L5.BOX, L5.CEL
 INT, TAB = L5.INT, L5.TAB
 PERIODOS = {"p1": dict(t0=2019.0, t1=2021.5, ciclos=[2, 3], anos=[2019, 2020, 2021]),
             "p2": dict(t0=2021.5, t1=2024.0, ciclos=[11, 12], anos=[2021, 2022])}
@@ -60,7 +60,7 @@ def posicoes(P: pd.DataFrame, p: str) -> pd.DataFrame:
         A = pd.read_parquet(f)
     else:
         print(f"  advectando {len(P)} segmentos até 2021,5", flush=True)
-        xr, yr = advectar(P.x.values, P.y.values, P.t.values, PERIODOS[p]["t0"], m40.Velocidade("linear"))
+        xr, yr = advectar(P.x.values, P.y.values, P.t.values, PERIODOS[p]["t0"], meng.Velocidade("linear"))
         A = pd.DataFrame(dict(x=P.x.values, y=P.y.values, t=P.t.values, xr=xr, yr=yr))
         A.to_parquet(f, index=False)
     assert len(A) == len(P) and np.allclose(A.t.values, P.t.values)
@@ -80,13 +80,13 @@ def divergencia(anos) -> np.ndarray:
     from scipy.interpolate import RegularGridInterpolator
     gx = np.arange(BOX[0] + CEL / 2, BOX[1], CEL)
     gy = np.arange(BOX[2] + CEL / 2, BOX[3], CEL)
-    X, Y, VX, VY, A = m40._vel_campos()
+    X, Y, VX, VY, A = meng._vel_campos()
     k = np.isin(np.floor(A).astype(int), anos)
     GX, GY = np.meshgrid(gx, gy)
     pts = np.c_[GY.ravel(), GX.ravel()]
     vx = RegularGridInterpolator((Y, X), VX[k].mean(0), bounds_error=False)(pts).reshape(GX.shape)
     vy = RegularGridInterpolator((Y, X), VY[k].mean(0), bounds_error=False)(pts).reshape(GX.shape)
-    return m40.div_plano(vx, vy, CEL)
+    return meng.div_plano(vx, vy, CEL)
 
 
 def ajustar(P: pd.DataFrame) -> pd.DataFrame:
@@ -106,7 +106,7 @@ def ajustar(P: pd.DataFrame) -> pd.DataFrame:
             idx = idx[(np.abs(xr[idx] - xc) <= CEL) & (np.abs(yr[idx] - yc) <= CEL)]
             if len(idx) < 30:
                 continue
-            f = m40.ajuste_plano((xr[idx] - xc) / 1e3, (yr[idx] - yc) / 1e3, t[idx], h[idx])
+            f = meng.ajuste_plano((xr[idx] - xc) / 1e3, (yr[idx] - yc) / 1e3, t[idx], h[idx])
             if f is None or f["se_a6"] > 0.5:
                 continue
             k = idx[f["ok"]]
@@ -152,7 +152,7 @@ def main() -> int:
     gx = np.arange(BOX[0] + CEL / 2, BOX[1], CEL)
     gy = np.arange(BOX[2] + CEL / 2, BOX[3], CEL)
     GX, GY = np.meshgrid(gx, gy)
-    t_s, smb_all, _, _, _ = m40.smb_e_firn(GX.ravel(), GY.ravel())
+    t_s, smb_all, _, _, _ = meng.smb_e_firn(GX.ravel(), GY.ravel())
 
     linhas = []
     for p, cfg in PERIODOS.items():

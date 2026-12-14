@@ -11,7 +11,7 @@ Outputs: <lingua_data>/interim/L2_celulas.parquet; results/tables/L2_conferencia
 Criteria: docs/preregistration.md, L2
 
 Run (from the repository root):
-    python workflow/01_preprocessing/L02_coherent_ice_mask.py
+    python workflow/preparo/mascarar_gelo_coerente.py
 """
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ import pandas as pd
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
-from tbm import paths  # noqa: E402
+from derretimento_basal import paths  # noqa: E402
 
 PONTOS = paths.PROJECT / "data" / "interim" / "meng_twgt" / "pontos.parquet"
 MEAS = paths.PROJECT / "data" / "auxiliares" / "measures_boundaries_v2"

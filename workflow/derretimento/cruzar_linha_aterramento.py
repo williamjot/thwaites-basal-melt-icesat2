@@ -9,7 +9,7 @@ Outputs: <lingua_data>/interim/L9_segmentos.parquet, L9_celulas_*.csv; results/t
 Criteria: docs/preregistration.md, L9
 
 Run (from the repository root):
-    python workflow/03_basal_melt/L09_grounding_line_crossing.py
+    python workflow/derretimento/cruzar_linha_aterramento.py
 """
 from __future__ import annotations
 
@@ -20,13 +20,13 @@ import pandas as pd
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
-from tbm import paths  # noqa: E402
-from tbm.steps import load_step  # noqa: E402
+from derretimento_basal import paths  # noqa: E402
+from derretimento_basal.steps import load_step  # noqa: E402
 
 
 L5c = load_step("L5c")
 L5 = L5c.L5
-m40, K, RHO_I, BOX, CEL = L5c.m40, L5c.K, L5c.RHO_I, L5c.BOX, L5c.CEL
+meng, K, RHO_I, BOX, CEL = L5c.meng, L5c.K, L5c.RHO_I, L5c.BOX, L5c.CEL
 INT, TAB = L5c.INT, L5c.TAB
 G_JK = 5
 FX = [(0, 1), (1, 2), (2, 3), (3, 5), (5, 8), (8, 12), (12, 20)]
@@ -35,7 +35,7 @@ FX = [(0, 1), (1, 2), (2, 3), (3, 5), (5, 8), (8, 12), (12, 20)]
 def ajuste(dx, dy, t, h, span, n_min=30):
     """ajuste_plano de Meng com duração mínima `span` (anos)."""
     ok = np.ones(len(h), bool)
-    X = np.c_[np.ones_like(dx), dx, dy, dx * dx, dy * dy, dx * dy, t - m40.T0]
+    X = np.c_[np.ones_like(dx), dx, dy, dx * dx, dy * dy, dx * dy, t - meng.T0]
     for _ in range(10):
         if ok.sum() < n_min or np.ptp(t[ok]) < span:
             return None
@@ -120,7 +120,7 @@ def main() -> int:
     gx = np.arange(BOX[0] + CEL / 2, BOX[1], CEL)
     gy = np.arange(BOX[2] + CEL / 2, BOX[3], CEL)
     GX, GY = np.meshgrid(gx, gy)
-    t_s, smb_all, _, _, _ = m40.smb_e_firn(GX.ravel(), GY.ravel())
+    t_s, smb_all, _, _, _ = meng.smb_e_firn(GX.ravel(), GY.ravel())
     smb = dict(zip(zip(GX.ravel(), GY.ravel()), smb_all.mean(0) / RHO_I))
     linhas = []
     for span in (2.0, 1.0):

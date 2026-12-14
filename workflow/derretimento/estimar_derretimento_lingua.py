@@ -10,7 +10,7 @@ Outputs: <lingua_data>/interim/L4_segmentos.parquet (cache), L5_celulas_<label>.
 Criteria: docs/preregistration.md, L4-L5
 
 Run (from the repository root):
-    python workflow/03_basal_melt/L05_tongue_basal_melt.py [--periodo 2019.0,2024.0] [--rotulo total]
+    python workflow/derretimento/estimar_derretimento_lingua.py [--periodo 2019.0,2024.0] [--rotulo total]
 """
 from __future__ import annotations
 
@@ -22,14 +22,14 @@ import pandas as pd
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
-from tbm import paths  # noqa: E402
-from tbm.steps import load_step  # noqa: E402
+from derretimento_basal import paths  # noqa: E402
+from derretimento_basal.steps import load_step  # noqa: E402
 
 
 L2 = load_step("L2")
 L3 = load_step("L3")
-m40 = L3.m40
-K, RHO_I = m40.K, m40.RHO_I
+meng = L3.meng
+K, RHO_I = meng.K, meng.RHO_I
 BOX, CEL = L2.BOX, 1000.0
 INT, TAB = paths.INTERIM, paths.TABLES
 GRID_D = 100.0                                    # m, grade da distância à linha
@@ -52,7 +52,7 @@ def distancia_por_ano(P: pd.DataFrame) -> np.ndarray:
     gl = gl[gl.intersects(shapely.box(B[0], B[2], B[1], B[3]))]
     nx, ny = int((B[1] - B[0]) / GRID_D), int((B[3] - B[2]) / GRID_D)
     tr = Affine(GRID_D, 0, B[0], 0, GRID_D, B[2])
-    X, Y, VX, VY, _ = m40._vel_campos()
+    X, Y, VX, VY, _ = meng._vel_campos()
     ivx = RegularGridInterpolator((Y, X), VX.mean(0), bounds_error=False)
     ivy = RegularGridInterpolator((Y, X), VY.mean(0), bounds_error=False)
     out = np.full(len(P), np.nan)
@@ -81,7 +81,7 @@ def fac_no_tempo(P: pd.DataFrame) -> np.ndarray:
     u, inv = np.unique(chave, return_inverse=True)
     xc = BOX[0] + (u // 10_000 + 0.5) * CEL
     yc = BOX[2] + (u % 10_000 + 0.5) * CEL
-    _, _, t_f, fac, _ = m40.smb_e_firn(xc, yc)
+    _, _, t_f, fac, _ = meng.smb_e_firn(xc, yc)
     ti = np.interp(P.t.values, t_f, np.arange(len(t_f)))
     k0 = np.floor(ti).astype(int)
     k1 = np.minimum(k0 + 1, len(t_f) - 1)
@@ -126,12 +126,12 @@ def divergencia_grade():
     from scipy.interpolate import RegularGridInterpolator
     gx = np.arange(BOX[0] + CEL / 2, BOX[1], CEL)
     gy = np.arange(BOX[2] + CEL / 2, BOX[3], CEL)
-    X, Y, VX, VY, _ = m40._vel_campos()
+    X, Y, VX, VY, _ = meng._vel_campos()
     GX, GY = np.meshgrid(gx, gy)
     pts = np.c_[GY.ravel(), GX.ravel()]
     vx = RegularGridInterpolator((Y, X), VX.mean(0), bounds_error=False)(pts).reshape(GX.shape)
     vy = RegularGridInterpolator((Y, X), VY.mean(0), bounds_error=False)(pts).reshape(GX.shape)
-    return m40.div_plano(vx, vy, CEL)
+    return meng.div_plano(vx, vy, CEL)
 
 
 def ajustar(P: pd.DataFrame, rot: str) -> pd.DataFrame:
@@ -151,7 +151,7 @@ def ajustar(P: pd.DataFrame, rot: str) -> pd.DataFrame:
             idx = idx[(np.abs(x19[idx] - xc) <= CEL) & (np.abs(y19[idx] - yc) <= CEL)]
             if len(idx) < 30:
                 continue
-            f = m40.ajuste_plano((x19[idx] - xc) / 1e3, (y19[idx] - yc) / 1e3, t[idx], h[idx])
+            f = meng.ajuste_plano((x19[idx] - xc) / 1e3, (y19[idx] - yc) / 1e3, t[idx], h[idx])
             if f is None or f["se_a6"] > 0.5:
                 continue
             k = idx[f["ok"]]
@@ -187,7 +187,7 @@ def main() -> int:
         if len(M):
             M = M.assign(**{f"m_{nome}": -K * M.a6 - M.Hdivv})[["x19", "y19", f"m_{nome}"]]
             C = C.merge(M, on=["x19", "y19"], how="left")
-    _, smb, _, _, _ = m40.smb_e_firn(C.x19.values, C.y19.values)
+    _, smb, _, _, _ = meng.smb_e_firn(C.x19.values, C.y19.values)
     C["smb"] = np.nanmean(smb, axis=0) / RHO_I
     C["DHDt"] = K * C.a6
     C["m"] = C.smb - C.DHDt - C.Hdivv

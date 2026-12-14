@@ -1,0 +1,272 @@
+"""Integridade número × tabela: cada número-chave dos textos confere com `results/tables/`.
+
+Cada linha de `tests/afirmacoes.csv` diz: neste arquivo de texto (`arquivo`), o trecho literal
+(`trecho`) traz um número; a expressão `calculo` o recalcula a partir de `results/tables/` (ou de
+`results/figure_data/`, quando a tabela de origem ainda não é gerada por script) e, arredondado a
+`casas`, ele deve coincidir com `esperado`.
+
+Escopo: `README.md`, `Report/relatorio.tex`, `docs/metodos/metodos.md`, `docs/preregistration.md`.
+Ficam de fora os cadernos (`notebooks/`) e `docs/decisions.md` (cópia do registro compartilhado
+com outros repositórios).
+
+Divergências conhecidas entre texto e tabela ficam como `xfail(strict=True)` com o código `DIV-xx`
+do relatório I2c. Nada é corrigido em silêncio: quando o texto ou a tabela forem corrigidos, o
+xfail vira XPASS e o teste falha até que a marca seja retirada.
+
+Colunas de `tests/afirmacoes.csv`: id, arquivo (relativo à raiz do repositório), trecho (literal,
+deve existir no arquivo), calculo, esperado (literal Python), casas (vazio = comparação exata) e
+xfail (vazio, ou "DIV-xx: motivo").
+
+Rodar (da raiz do repositório): PYTHONDONTWRITEBYTECODE=1 pytest -q -p no:cacheprovider tests
+"""
+from __future__ import annotations
+
+import ast
+import builtins
+import csv
+import math
+import re
+from functools import lru_cache
+from pathlib import Path
+
+import pandas as pd
+import pytest
+
+REPO = Path(__file__).resolve().parents[1]
+TAB = REPO / "results" / "tables"
+FIG = REPO / "results" / "figure_data"
+RHO_I = 917.0  # kg/m3, gelo
+RHO_W = 1028.0  # kg/m3, água do mar
+
+
+# --------------------------------------------------------------------------------------------
+# leitura dos textos e das tabelas
+# --------------------------------------------------------------------------------------------
+@lru_cache(maxsize=None)
+def doc(rel: str) -> str:
+    """Texto de um arquivo, sem os comentários do LaTeX."""
+    t = (REPO / rel).read_text(encoding="utf-8")
+    if rel.endswith(".tex"):
+        t = "\n".join(re.sub(r"(?<!\\)%.*", "", ln) for ln in t.splitlines())
+    return t
+
+
+@lru_cache(maxsize=None)
+def tab(nome: str) -> pd.DataFrame:
+    return pd.read_csv(TAB / nome, encoding="utf-8")
+
+
+@lru_cache(maxsize=None)
+def fig(nome: str) -> pd.DataFrame:
+    return pd.read_csv(FIG / nome, encoding="utf-8")
+
+
+def _um(df: pd.DataFrame, col: str):
+    if len(df) != 1:
+        raise ValueError(f"filtro devolveu {len(df)} linhas (esperado 1) para {col}")
+    return df[col].iloc[0]
+
+
+# ---------- auxiliares: cada um = um CSV e um filtro que devolve uma linha ----------
+def l11(per, cor, setor, faixa, col="m", div="p"):
+    d = tab("L11_faixas.csv")
+    return _um(d[(d.periodo == per) & (d.correcao == cor) & (d["div"] == div) & (d.setor == setor) & (d.faixa == faixa)], col)
+
+
+def l11d(par, cor, setor, faixa, col="delta", div="p"):
+    d = tab("L11_delta.csv")
+    return _um(d[(d.par == par) & (d.correcao == cor) & (d["div"] == div) & (d.setor == setor) & (d.faixa == faixa)], col)
+
+
+def l11o(col):
+    return _um(tab("L11_origem.csv"), col)
+
+
+def l9(cor, setor, faixa, col="m", dur=2.0):
+    d = tab("L9_faixas.csv")
+    return _um(d[(d.duracao_min == dur) & (d.correcao == cor) & (d.setor == setor) & (d.faixa == faixa)], col)
+
+
+def l9z(cor, setor, col="m_0_5", dur=2.0):
+    d = tab("L9_0a5km.csv")
+    return _um(d[(d.duracao_min == dur) & (d.correcao == cor) & (d.setor == setor)], col)
+
+
+def l5c(cor, div, reg, faixa, col):
+    d = tab("L5c_delta.csv")
+    return _um(d[(d.correcao == cor) & (d.divergencia == div) & (d.regiao == reg) & (d.faixa == faixa)], col)
+
+
+def l5cf(per, cor, div, reg, faixa, col):
+    d = tab("L5c_faixas.csv")
+    return _um(d[(d.periodo == per) & (d.correcao == cor) & (d.divergencia == div) & (d.regiao == reg) & (d.faixa == faixa)], col)
+
+
+def l5(versao, faixa, col):
+    d = tab("L5_faixas_lingua_sensibilidade.csv")
+    return _um(d[(d.versao == versao) & (d.faixa == faixa)], col)
+
+
+def l5t(faixa, col):
+    return _um(tab("L5_faixas_total_lingua.csv").query("faixa == @faixa"), col)
+
+
+def l5b(per, faixa, col="m_media"):
+    d = tab("L5b_periodos_lingua.csv")
+    return _um(d[(d.periodo == per) & (d.faixa == faixa)], col)
+
+
+def l8c(setor, cor, col):
+    d = tab("L8_caixa.csv")
+    return _um(d[(d.setor == setor) & (d.correcao == cor)], col)
+
+
+def l8k(per, cor, col):
+    d = tab("L8_curva.csv")
+    return _um(d[(d.periodo == per) & (d.correcao == cor)], col)
+
+
+def l8d(cor, par, col):
+    d = tab("L8_curva_delta.csv")
+    return _um(d[(d.correcao == cor) & (d.parametro == par)], col)
+
+
+def l2(F, L, col):
+    d = tab("L2_resumo.csv")
+    return _um(d[(d.F == F) & (d.L == L)], col)
+
+
+def l2c(ciclo, col, F=15.0, L=3000.0):
+    d = tab("L2_conferencia.csv")
+    return _um(d[(d.F == F) & (d.L == L) & (d.cycle == ciclo)], col)
+
+
+def l3(faixa, col):
+    return _um(tab("L3_validacao.csv").query("faixa == @faixa"), col)
+
+
+def l3b(faixa, col):
+    return _um(tab("L3b_validacao.csv").query("faixa == @faixa"), col)
+
+
+def l10(chave):
+    d = tab("L10_consistencia.csv")
+    v = _um(d[d.iloc[:, 0] == chave], "valor")
+    try:
+        return float(v)
+    except ValueError:
+        return v == "True"
+
+
+def l10l(setor, ano, col):
+    d = tab("L10_linha_composta.csv")
+    return _um(d[(d.setor == setor) & (d.ano == ano)], col)
+
+
+def l10l_rng(setor, col, fn):
+    d = tab("L10_linha_composta.csv")
+    return getattr(d[d.setor == setor][col], fn)()
+
+
+def t1(col, fn="mean"):
+    return getattr(tab("L13_T1_area.csv")[col], fn)()
+
+
+def cx(caixa, col):
+    d = tab("L13/caixa_resumo_L13.csv")
+    return _um(d[d.caixa == caixa], col)
+
+
+def anual(caixa, col):
+    d = tab("L13/caixa_balanco_anual_L13.csv")
+    return d[(d.caixa == caixa) & (d.boot == "central")][col].mean()
+
+
+def mpa(gt, area_km2):
+    """Gt/a -> m/a de gelo sobre `area_km2`."""
+    return gt * 1e12 / (RHO_I * area_km2 * 1e6)
+
+
+def caixa_medida():
+    return mpa(l8c("tronco", "com", "M_b_Gta"), t1("area_flut_km2"))
+
+
+def caixa_medida_sig():
+    return mpa(l8c("tronco", "com", "sig_M_b"), t1("area_flut_km2"))
+
+
+def caixa_bm():
+    return mpa(cx("RM5_tronco", "M_b"), t1("area_flut_km2"))
+
+
+def caixa_bm_sig():
+    return mpa(cx("RM5_tronco", "s_M_b_corr"), t1("area_flut_km2"))
+
+
+def r5(x):
+    """Arredonda a múltiplos de 5 (espessuras do L9 no pré-registro)."""
+    return round(x / 5.0) * 5.0
+
+
+def corr_metades():
+    """Correlação de Pearson entre as metades de RGT (par × ímpar), células da língua com as duas."""
+    c = fig("lingua_celulas.csv")[["m_par", "m_impar"]].dropna()
+    return float(c.m_par.corr(c.m_impar))
+
+
+def n_metades():
+    """Número de células da língua com as duas metades de RGT."""
+    return int(len(fig("lingua_celulas.csv")[["m_par", "m_impar"]].dropna()))
+
+
+_NOMES_PERMITIDOS = {
+    "tab": tab, "fig": fig, "l11": l11, "l11d": l11d, "l11o": l11o, "l9": l9, "l9z": l9z, "l5c": l5c,
+    "l5cf": l5cf, "l5": l5, "l5t": l5t, "l5b": l5b, "l8c": l8c, "l8k": l8k, "l8d": l8d, "l2": l2,
+    "l2c": l2c, "l3": l3, "l3b": l3b, "l10": l10, "l10l": l10l, "l10l_rng": l10l_rng, "t1": t1, "cx": cx,
+    "anual": anual, "mpa": mpa, "caixa_medida": caixa_medida, "caixa_medida_sig": caixa_medida_sig,
+    "caixa_bm": caixa_bm, "caixa_bm_sig": caixa_bm_sig, "r5": r5, "corr_metades": corr_metades,
+    "n_metades": n_metades, "math": math, "K": RHO_W / (RHO_W - RHO_I),
+}
+_BUILTINS = {n: getattr(builtins, n) for n in ("abs", "float", "int", "round", "tuple", "bool", "len", "sum", "min", "max", "all")}
+
+
+def calcula(expr: str):
+    """Avalia a expressão da coluna `calculo` só com os auxiliares acima (sem builtins livres)."""
+    return eval(expr, {"__builtins__": _BUILTINS, **_NOMES_PERMITIDOS})  # noqa: S307 (CSV versionado)
+
+
+# --------------------------------------------------------------------------------------------
+# registro de afirmações: tests/afirmacoes.csv
+# --------------------------------------------------------------------------------------------
+def _carrega_afirmacoes() -> list:
+    linhas = []
+    with (Path(__file__).parent / "afirmacoes.csv").open(encoding="utf-8", newline="") as f:
+        for r in csv.DictReader(f):
+            casas = int(r["casas"]) if r["casas"] != "" else None
+            par = (r["id"], r["arquivo"], r["trecho"], r["calculo"], ast.literal_eval(r["esperado"]), casas)
+            marcas = [pytest.mark.xfail(strict=True, reason=r["xfail"])] if r["xfail"] else []
+            linhas.append(pytest.param(*par, marks=marcas, id=r["id"]))
+    return linhas
+
+
+AFIRMACOES = _carrega_afirmacoes()
+
+
+def _confere(valor, esperado, casas) -> bool:
+    if casas is None:
+        return valor == esperado
+    return abs(round(float(valor), casas) - esperado) < 1e-9
+
+
+@pytest.mark.parametrize("ident,arquivo,trecho,calculo,esperado,casas", AFIRMACOES)
+def test_numero_do_texto_bate_com_tabela(ident, arquivo, trecho, calculo, esperado, casas):
+    assert trecho in doc(arquivo), f"[{ident}] trecho não encontrado em {arquivo}: {trecho!r}"
+    valor = calcula(calculo)
+    assert _confere(valor, esperado, casas), f"[{ident}] texto={esperado} tabela={valor}"
+
+
+def test_ids_unicos_e_arquivos_no_escopo():
+    ids = [p.values[0] for p in AFIRMACOES]
+    assert len(ids) == len(set(ids))
+    escopo = {"README.md", "Report/relatorio.tex", "docs/metodos/metodos.md", "docs/preregistration.md"}
+    assert {p.values[1] for p in AFIRMACOES} <= escopo

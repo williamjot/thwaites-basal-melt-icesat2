@@ -37,7 +37,6 @@ def _dir(key: str) -> Path:
 # External inputs
 DATA = _dir("lingua_data")            # ICESat-2 extracts and intermediate files of this workflow
 INTERIM = DATA / "interim"            # intermediate products (parquet, npz, logs of long runs)
-ATL03_2M = DATA / "atl03_2m"          # ATL03 photons aggregated in 2-m along-track boxes (step L14)
 PROJECT = _dir("project_dir")         # companion basin-scale project (auxiliary grids, ATL06 store)
 WORKSPACE = _dir("workspace_dir")     # shared datasets (BedMachine, ATL15, ocean, Sentinel-1 RTC)
 

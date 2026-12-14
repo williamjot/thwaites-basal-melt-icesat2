@@ -9,9 +9,9 @@ Origem (repositório irmão thwaites-dynamic-thinning, somente leitura):
 Commit do irmão de onde o código foi copiado: 2cfca43483d6a5d61841684f013c42366062c9cc
 Mudanças em relação à origem (só estas):
   - `ROOT` vem de `derretimento_basal.paths.PROJECT`;
-  - `SIS_K` é literal (0,02), o valor de `calcular_entrada_saida.SIS_K` em
-    config/balanco_massa.yaml do irmão, no commit acima (a origem o lê por
-    `thwaites_dyn.config.parametros`).
+  - `SIS_K` vem de `config/caixa_fluxo.yaml` (seção `dividir_caixa_fluxo`), com o valor 0,02 de
+    `calcular_entrada_saida.SIS_K` em config/balanco_massa.yaml do irmão, no commit acima (a origem
+    o lê por `thwaites_dyn.config.parametros`). O valor depende da decisão A6, aberta no irmão.
 Prova: hash AST em `tests/hashes_ast_origem.csv`.
 
 `k_s1` lê `<project_dir>/outputs/tables/velocidade_s1_resumo.csv` (arquivo do irmão, fora daqui).
@@ -20,11 +20,13 @@ from __future__ import annotations
 
 import numpy as np
 import pandas as pd
+import yaml
 
 from derretimento_basal import paths
 
 ROOT = paths.PROJECT          # no irmão: thwaites_dyn.caminhos.ROOT
-SIS_K = 0.02                  # sistemático declarado da calibração S1 (fração); config/balanco_massa.yaml do irmão
+# sistemático declarado da calibração S1 (fração); config/caixa_fluxo.yaml (depende da decisão A6 do irmão)
+SIS_K = yaml.safe_load((paths.REPO / "config" / "caixa_fluxo.yaml").read_text(encoding="utf-8"))["dividir_caixa_fluxo"]["SIS_K"]
 
 OUTT = ROOT / "outputs" / "tables"
 

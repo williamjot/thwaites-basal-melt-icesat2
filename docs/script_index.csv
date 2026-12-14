@@ -3,14 +3,14 @@ R,LINGUA/R/fig_derretimento_alt.R,figures/basal_melt/melt_alternative_methods.R,
 R,LINGUA/R/fig_periodos_2026.R,figures/basal_melt/melt_periods_2026.R,"Lagrangian basal melt per period 2019-2026, L10 base (data: L11).  Outputs: fig_L6_periodos_2026 -> melt_periods_2026"
 R,LINGUA/R/fig_lingua.R,figures/basal_melt/tongue_melt.R,"Tongue basal melt (data: L02, L05).  Outputs: fig_L1_lingua -> tongue_melt"
 R,LINGUA/R/fig_lingua_periodos.R,figures/basal_melt/tongue_melt_periods.R,Tongue basal melt with parcel origin at the start of each period (data: L05c).  Outputs: fig_L2_lingua_periodos -> tongue_melt_periods
-python,LINGUA/pipeline/L2_mascara_coerente.py,workflow/01_preprocessing/L02_coherent_ice_mask.py,Date-specific mask of coherent ice on the Thwaites tongue.
-python,LINGUA/pipeline/L6a_base_atl06.py,workflow/01_preprocessing/L06a_atl06_base.py,"ATL06 r007 base table for the tongue box, 2018-2026, with roughness variables."
-python,LINGUA/pipeline/L10_base_2026.py,workflow/01_preprocessing/L10_thickness_base_2026.py,Ice-thickness base 2019.0-2026.72 from the ATL06 box (L06a).
-python,LINGUA/pipeline/L3_erro_hidrostatico.py,workflow/02_hydrostatic_error/L03_hydrostatic_error.py,"Error of the hydrostatic thickness on the tongue against MCoRDS radar, 2009-2018."
-python,LINGUA/pipeline/L3b_erro_hidrostatico_coerente.py,workflow/02_hydrostatic_error/L03b_hydrostatic_error_coherent.py,Hydrostatic error restricted to coherent ice.
-python,LINGUA/pipeline/L5_derretimento_lingua.py,workflow/03_basal_melt/L05_tongue_basal_melt.py,Thickness and Lagrangian basal melt of the tongue in coherent ice.
-python,LINGUA/pipeline/L5c_origem_por_periodo.py,workflow/03_basal_melt/L05c_melt_by_period_origin.py,Tongue basal melt with parcel origin at the start of each period.
-python,LINGUA/pipeline/L8_derretimento_alternativo.py,workflow/03_basal_melt/L08_melt_alternative_methods.py,Tongue basal melt by two independent routes.
-python,LINGUA/pipeline/L9_travessia_linha.py,workflow/03_basal_melt/L09_grounding_line_crossing.py,Lagrangian melt including parcels that cross the grounding line in 2019-24.
-python,LINGUA/pipeline/L11_derretimento_periodos.py,workflow/03_basal_melt/L11_melt_by_period.py,Lagrangian melt per period 2019-2026 and detectable change.
-python,LINGUA/pipeline/L13_caixa_subcaixas.py,workflow/04_flux_box/L13_flux_gate_subboxes.py,Sub-boxes of the Eulerian flux box on the trunk.
+python,LINGUA/pipeline/L2_mascara_coerente.py,workflow/preparo/mascarar_gelo_coerente.py,Date-specific mask of coherent ice on the Thwaites tongue.
+python,LINGUA/pipeline/L6a_base_atl06.py,workflow/preparo/montar_base_atl06.py,"ATL06 r007 base table for the tongue box, 2018-2026, with roughness variables."
+python,LINGUA/pipeline/L10_base_2026.py,workflow/preparo/montar_base_espessura.py,Ice-thickness base 2019.0-2026.72 from the ATL06 box (L06a).
+python,LINGUA/pipeline/L3_erro_hidrostatico.py,workflow/erro_hidrostatico/avaliar_erro_hidrostatico.py,"Error of the hydrostatic thickness on the tongue against MCoRDS radar, 2009-2018."
+python,LINGUA/pipeline/L3b_erro_hidrostatico_coerente.py,workflow/erro_hidrostatico/avaliar_erro_hidrostatico_coerente.py,Hydrostatic error restricted to coherent ice.
+python,LINGUA/pipeline/L5_derretimento_lingua.py,workflow/derretimento/estimar_derretimento_lingua.py,Thickness and Lagrangian basal melt of the tongue in coherent ice.
+python,LINGUA/pipeline/L5c_origem_por_periodo.py,workflow/derretimento/estimar_derretimento_origem_periodo.py,Tongue basal melt with parcel origin at the start of each period.
+python,LINGUA/pipeline/L8_derretimento_alternativo.py,workflow/derretimento/comparar_metodos_derretimento.py,Tongue basal melt by two independent routes.
+python,LINGUA/pipeline/L9_travessia_linha.py,workflow/derretimento/cruzar_linha_aterramento.py,Lagrangian melt including parcels that cross the grounding line in 2019-24.
+python,LINGUA/pipeline/L11_derretimento_periodos.py,workflow/derretimento/estimar_derretimento_por_periodo.py,Lagrangian melt per period 2019-2026 and detectable change.
+python,LINGUA/pipeline/L13_caixa_subcaixas.py,workflow/caixa_fluxo/dividir_caixa_fluxo.py,Sub-boxes of the Eulerian flux box on the trunk.

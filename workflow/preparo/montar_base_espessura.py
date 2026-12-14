@@ -11,7 +11,7 @@ Outputs: <lingua_data>/interim/L10_segmentos.parquet, L10_celulas.parquet; resul
 Criteria: docs/preregistration.md, phase 3
 
 Run (from the repository root):
-    python workflow/01_preprocessing/L10_thickness_base_2026.py
+    python workflow/preparo/montar_base_espessura.py
 """
 from __future__ import annotations
 
@@ -22,23 +22,23 @@ import pandas as pd
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
-from tbm import paths  # noqa: E402
-from tbm.steps import load_step  # noqa: E402
+from derretimento_basal import paths  # noqa: E402
+from derretimento_basal.steps import load_step  # noqa: E402
 
 
 L5 = load_step("L5")
-L2, m40 = L5.L2, L5.m40
+L2, meng = L5.L2, L5.meng
 K, BOX, CEL, INT, TAB = L5.K, L5.BOX, L5.CEL, L5.INT, L5.TAB
 ANOS_VEL = list(range(2019, 2026))
 T_FAC_IMAU = 2023.98
 
 
 def vel_campos(anos=ANOS_VEL):
-    """Como m40._vel_campos, mas com os anos pedidos (o arquivo do pai tem 2019–2025)."""
+    """Como meng._vel_campos, mas com os anos pedidos (o arquivo do pai tem 2019–2025)."""
     import xarray as xr
     from scipy import ndimage as ndi
-    v = xr.open_dataset(m40.VEL)
-    v = v.sel(x=slice(m40.BOX[0] - 20e3, m40.BOX[1] + 20e3), y=slice(m40.BOX[2] - 20e3, m40.BOX[3] + 20e3))
+    v = xr.open_dataset(meng.VEL)
+    v = v.sel(x=slice(meng.BOX[0] - 20e3, meng.BOX[1] + 20e3), y=slice(meng.BOX[2] - 20e3, meng.BOX[3] + 20e3))
     v = v.sel(time=v.time.dt.year.isin(anos))
     vx = v.vx.coarsen(x=4, y=4, boundary="trim").median()
     vy = v.vy.coarsen(x=4, y=4, boundary="trim").median()
@@ -61,14 +61,14 @@ def vel_campos(anos=ANOS_VEL):
 
 
 def usar_velocidade(anos=ANOS_VEL):
-    """Troca o campo de velocidade do m40 (advecção, sinal de d, divergência) pelo dos anos pedidos."""
+    """Troca o campo de velocidade do meng (advecção, sinal de d, divergência) pelo dos anos pedidos."""
     cache = {}
 
     def f():
         if "c" not in cache:
             cache["c"] = vel_campos(anos)
         return cache["c"]
-    m40._vel_campos = f
+    meng._vel_campos = f
 
 
 def advectar(x, y, t, t_ref, vel, dt=0.1, bloco=400_000):
@@ -150,7 +150,7 @@ def distancia_composta(P: pd.DataFrame) -> np.ndarray:
         _LC["lc"] = linhas_compostas()
     lc = _LC["lc"]
     B, nx, ny, tr, GD = _grade_gl()
-    X, Y, VX, VY, _ = m40._vel_campos()
+    X, Y, VX, VY, _ = meng._vel_campos()
     ivx = RegularGridInterpolator((Y, X), VX.mean(0), bounds_error=False)
     ivy = RegularGridInterpolator((Y, X), VY.mean(0), bounds_error=False)
     out = np.full(len(P), np.nan)
@@ -189,12 +189,12 @@ def carregar() -> pd.DataFrame:
 def fac_series(xc, yc):
     """Séries FAC nos pontos: emendada IMAU→GEMB (principal) e só GEMB; tempo comum."""
     import xarray as xr
-    _, _, t_i, fac_i, _ = m40.smb_e_firn(xc, yc)
+    _, _, t_i, fac_i, _ = meng.smb_e_firn(xc, yc)
     g = xr.open_dataset(paths.PROJECT / "data" / "auxiliares" / "gemb_fac_dominio.nc")
     gxx, gyy = np.meshgrid(g.x.values, g.y.values)
     A = g.total.values.reshape(len(g.time), -1)
     okg = np.isfinite(A).all(0)
-    ig, wg = m40._idw(gxx.ravel()[okg], gyy.ravel()[okg], xc, yc)
+    ig, wg = meng._idw(gxx.ravel()[okg], gyy.ravel()[okg], xc, yc)
     fg = (A[:, okg][:, ig] * wg[None]).sum(-1)
     t_g = g.time.values
     m_i = t_i <= T_FAC_IMAU
@@ -283,7 +283,7 @@ def main() -> int:
     out["L10_1_passa"] = out["frac_passes_dif_le_2pct"] >= 0.95 and out["mediana_abs_dfb"] < 0.05
     # ---------------- L10-2: deslocamento das posições de 2019 (velocidade 2019–22 → 2019–25)
     S = M.sample(min(300_000, len(M)), random_state=0)
-    vel = m40.Velocidade("linear")
+    vel = meng.Velocidade("linear")
     x19, y19 = advectar(S.x.values, S.y.values, S.t.values, 2019.0, vel)
     dsl = np.hypot(x19 - S.x19.values, y19 - S.y19.values)
     out.update(desloc_x19_mediana_m=float(np.median(dsl)), desloc_x19_p95_m=float(np.percentile(dsl, 95)))

@@ -9,7 +9,7 @@ Outputs: results/tables/L3b_curva.csv, L3b_validacao.csv
 Criteria: docs/preregistration.md, L3b
 
 Run (from the repository root):
-    python workflow/02_hydrostatic_error/L03b_hydrostatic_error_coherent.py
+    python workflow/erro_hidrostatico/avaliar_erro_hidrostatico_coerente.py
 """
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ import pandas as pd
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
-from tbm.steps import load_step  # noqa: E402
+from derretimento_basal.steps import load_step  # noqa: E402
 
 L3 = load_step("L3")
 F_MIN, L_MIN, GAP_K = 15.0, 3000.0, 3          # GAP_K: buraco ≤ 300 m em passos de 100 m
@@ -50,7 +50,7 @@ def linha_principal(R: pd.DataFrame):
     gl["ano"] = pd.to_datetime(gl.Date_1).dt.year
     B = L3.BOX
     gl = gl[gl.intersects(shapely.box(B[0] - 20e3, B[2] - 20e3, B[1] + 20e3, B[3] + 20e3))]
-    X, Y, VX, VY, _ = L3.m40._vel_campos()
+    X, Y, VX, VY, _ = L3.meng._vel_campos()
     ivx = RegularGridInterpolator((Y, X), VX.mean(0), bounds_error=False)
     ivy = RegularGridInterpolator((Y, X), VY.mean(0), bounds_error=False)
     d = np.full(len(R), np.nan)
@@ -82,7 +82,7 @@ def main() -> int:
     import shapely
     R = pd.read_parquet(L3.INT / "L3_pontos.parquet")
     R["coerente"] = coerencia(R)
-    ib = gpd.read_file(L3.m40.MEAS / "IceBoundaries_Antarctica_v02.shp").to_crs(3031)
+    ib = gpd.read_file(L3.meng.MEAS / "IceBoundaries_Antarctica_v02.shp").to_crs(3031)
     flut = ib[(ib.NAME == "Thwaites") & (ib.TYPE == "FL")].geometry.union_all()
     R["dentro"] = shapely.contains_xy(flut, R.x.values, R.y.values)
     R["d"], R["ilha"] = linha_principal(R)

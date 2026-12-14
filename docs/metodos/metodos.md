@@ -3,9 +3,8 @@
 Rascunho de 2026-12-11. Documento de métodos do repositório `thwaites-basal-melt-icesat2`, no mesmo
 formato do documento do repositório de adelgaçamento dinâmico (`thwaites-dynamic-thinning/docs/metodos`).
 Os critérios de cada etapa foram escritos antes de rodar e estão em `docs/preregistration.md`; as
-decisões compartilhadas com o projeto irmão estão em `docs/decisions.md`. Os nomes de script abaixo
-omitem o prefixo de planejamento (por exemplo, `tongue_basal_melt.py` corresponde ao arquivo atual
-`L05_tongue_basal_melt.py`); `docs/script_index.csv` faz a correspondência.
+decisões compartilhadas com o projeto irmão estão em `docs/decisions.md`. Os nomes de script abaixo são os atuais (verbo + objeto, sem o identificador); `docs/MAPA_ETAPAS.md` liga cada
+identificador (L02…L13) ao nome antigo e ao novo.
 
 ## 1. Visão geral
 
@@ -51,16 +50,16 @@ Seção e scripts:
 
 | seção | script | pasta |
 |---|---|---|
-| Base ATL06 e bordo livre | `atl06_base.py` | `workflow/01_preprocessing` |
-| Máscara de gelo coerente | `coherent_ice_mask.py` | `workflow/01_preprocessing` |
-| Erro hidrostático e correção | `hydrostatic_error.py`, `hydrostatic_error_coherent.py` | `workflow/02_hydrostatic_error` |
-| Espessura hidrostática e linha composta | `thickness_base_2026.py` | `workflow/01_preprocessing` |
-| Derretimento lagrangiano da língua | `tongue_basal_melt.py` | `workflow/03_basal_melt` |
-| Origem por período | `melt_by_period_origin.py` | `workflow/03_basal_melt` |
-| Métodos alternativos | `melt_alternative_methods.py` | `workflow/03_basal_melt` |
-| Parcelas que cruzam a linha | `grounding_line_crossing.py` | `workflow/03_basal_melt` |
-| Derretimento por período 2019–2026 | `melt_by_period.py` | `workflow/03_basal_melt` |
-| Caixa euleriana e sub-caixas | `flux_gate_subboxes.py` | `workflow/04_flux_box` |
+| Base ATL06 e bordo livre | `montar_base_atl06.py` | `workflow/preparo` |
+| Máscara de gelo coerente | `mascarar_gelo_coerente.py` | `workflow/preparo` |
+| Erro hidrostático e correção | `avaliar_erro_hidrostatico.py`, `avaliar_erro_hidrostatico_coerente.py` | `workflow/erro_hidrostatico` |
+| Espessura hidrostática e linha composta | `montar_base_espessura.py` | `workflow/preparo` |
+| Derretimento lagrangiano da língua | `estimar_derretimento_lingua.py` | `workflow/derretimento` |
+| Origem por período | `estimar_derretimento_origem_periodo.py` | `workflow/derretimento` |
+| Métodos alternativos | `comparar_metodos_derretimento.py` | `workflow/derretimento` |
+| Parcelas que cruzam a linha | `cruzar_linha_aterramento.py` | `workflow/derretimento` |
+| Derretimento por período 2019–2026 | `estimar_derretimento_por_periodo.py` | `workflow/derretimento` |
+| Caixa euleriana e sub-caixas | `dividir_caixa_fluxo.py` | `workflow/caixa_fluxo` |
 
 ## 2. Dados de entrada
 
@@ -84,7 +83,7 @@ período.
 
 ## 3. Base ATL06 e bordo livre
 
-Script `atl06_base.py`. Todos os segmentos ATL06 (quality 0 e 1) dentro da caixa da língua, de
+Script `montar_base_atl06.py`. Todos os segmentos ATL06 (quality 0 e 1) dentro da caixa da língua, de
 2018 a 2026, com as variáveis de rugosidade (h_rms_misfit, h_robust_sprd, n_fit_photons,
 w_surface_window, x_atc, feixe forte ou fraco). O bordo livre é
 
@@ -96,7 +95,7 @@ remove os valores de preenchimento com limites um pouco mais largos para maré (
 
 ## 4. Máscara de gelo coerente
 
-Script `coherent_ice_mask.py`. A hidrostática só vale para gelo que flutua como placa contínua; o
+Script `mascarar_gelo_coerente.py`. A hidrostática só vale para gelo que flutua como placa contínua; o
 mélange e os blocos soltos ficam fora. Para cada passe (RGT, ciclo, feixe):
 
 1. segmento candidato se fb ≥ F, com F = 15 m;
@@ -143,7 +142,7 @@ correção.
 
 ## 6. Espessura hidrostática e linha composta
 
-Script `thickness_base_2026.py`. Para cada segmento coerente:
+Script `montar_base_espessura.py`. Para cada segmento coerente:
 
     h_eq = fb − FAC(t) − corr(d)/K,    H = K·h_eq
 
@@ -172,7 +171,7 @@ caixa. O critério de consistência ficou registrado como reprovado por essa cau
 
 ## 7. Derretimento lagrangiano da língua
 
-Script `tongue_basal_melt.py`. Segue o método de Meng et al. (2025), adaptado à máscara coerente e à
+Script `estimar_derretimento_lingua.py`. Segue o método de Meng et al. (2025), adaptado à máscara coerente e à
 espessura corrigida.
 
 Advecção. Cada segmento coerente medido em t é levado para trás até a posição de origem em T_ref
@@ -215,7 +214,7 @@ dessa versão representa na prática 3–5 km. As seções 9 e 10 tratam disso.
 
 ## 8. Origem por período
 
-Script `melt_by_period_origin.py`. Pergunta: o derretimento mudou entre 2019,0–2021,5 e
+Script `estimar_derretimento_origem_periodo.py`. Pergunta: o derretimento mudou entre 2019,0–2021,5 e
 2021,5–2024,0, quando a língua se desintegrou?
 
 Desenho simétrico. Para cada período [t0, t1), os segmentos do período são advectados até t0. A
@@ -239,7 +238,7 @@ Estes números usam a linha InSAR crua de 2022–2023 (seção 6) e foram substi
 
 ## 9. Métodos alternativos
 
-Script `melt_alternative_methods.py`.
+Script `comparar_metodos_derretimento.py`.
 
 Curva m(d) = m∞ + A·exp(−d/L). Ajuste por mínimos quadrados nas células da língua, com σ por
 jackknife. A curva vale se σ_L < L e o resíduo por faixa for menor que o σ da faixa. Resultado com
@@ -254,7 +253,7 @@ do lagrangiano; a TEIS concordou (25 ± 3). A diferença no tronco foi resolvida
 
 ## 10. Parcelas que cruzam a linha
 
-Script `grounding_line_crossing.py`. Para medir os primeiros quilômetros depois da linha, a origem
+Script `cruzar_linha_aterramento.py`. Para medir os primeiros quilômetros depois da linha, a origem
 em 2019,0 passa a aceitar gelo apoiado até 10 km a montante da linha de 2019, além do gelo coerente
 flutuante. Entram só os segmentos flutuantes no momento da medida (d ≥ 0 à linha do ano), coerentes,
 e o ajuste da parcela usa só as observações depois da travessia.
@@ -275,7 +274,7 @@ de 3 km os valores com e sem correção concordam. Durações de 1 e 2 anos dão
 
 ## 11. Derretimento por período 2019–2026 e mudança detectável
 
-Script `melt_by_period.py`. A fase 3 revisou as exclusões herdadas sem afrouxar limiares: removeu
+Script `estimar_derretimento_por_periodo.py`. A fase 3 revisou as exclusões herdadas sem afrouxar limiares: removeu
 cortes sem justificativa física, acrescentou dado e redesenhou testes mal escritos, sempre com o
 critério novo registrado antes de rodar.
 
@@ -324,7 +323,7 @@ menos células). A queda a 8–20 km aparece também na versão cortada.
 
 ## 12. Caixa euleriana e sub-caixas
 
-Script `flux_gate_subboxes.py`. Reaproveita a caixa de balanço `28b_caixa_aterramento` do projeto
+Script `dividir_caixa_fluxo.py`. Reaproveita a caixa de balanço `28b_caixa_aterramento` do projeto
 irmão (alturas, γ, fluxos, H da porta, calibração K_S1) com variáveis de ambiente
 `CAIXA_PORTA_MEDIDA=1` e `CAIXA_NBOOT=50`. σ por bootstrap de RGT com 50 réplicas.
 
@@ -355,18 +354,18 @@ precisa da área flutuante do ano.
 
 | grandeza | valor | origem |
 |---|---|---|
-| tronco 0–5 km, 2019–2024 | 74 ± 7 m/a (69 ± 9 sem correção) | `grounding_line_crossing.py` |
-| tronco 0–5 km, 2019,0–2026,7 | 84 ± 8 / 78 ± 4 m/a | `melt_by_period.py` |
-| tronco 0–5 km, caixa | 86 ± 10 (porta medida) / 64 ± 10 (BedMachine) m/a | `flux_gate_subboxes.py` |
-| TEIS 0–20 km, 2019–2026,7 | 10 ± 3 m/a | `melt_by_period.py` |
-| mudança tronco 8–20 km, p3 − p2 | −32 ± 10 m/a | `melt_by_period.py` |
-| mudança TEIS 0–20 km, p2 − p1 | −6 ± 2 m/a | `melt_by_period.py` |
-| escala de decaimento com d | 8–10 km | `melt_alternative_methods.py`, `grounding_line_crossing.py` |
+| tronco 0–5 km, 2019–2024 | 74 ± 7 m/a (69 ± 9 sem correção) | `cruzar_linha_aterramento.py` |
+| tronco 0–5 km, 2019,0–2026,7 | 84 ± 8 / 78 ± 4 m/a | `estimar_derretimento_por_periodo.py` |
+| tronco 0–5 km, caixa | 86 ± 10 (porta medida) / 64 ± 10 (BedMachine) m/a | `dividir_caixa_fluxo.py` |
+| TEIS 0–20 km, 2019–2026,7 | 10 ± 3 m/a | `estimar_derretimento_por_periodo.py` |
+| mudança tronco 8–20 km, p3 − p2 | −32 ± 10 m/a | `estimar_derretimento_por_periodo.py` |
+| mudança TEIS 0–20 km, p2 − p1 | −6 ± 2 m/a | `estimar_derretimento_por_periodo.py` |
+| escala de decaimento com d | 8–10 km | `comparar_metodos_derretimento.py`, `cruzar_linha_aterramento.py` |
 | erro estrutural da hidrostática | ±150 m | `hydrostatic_error_coherent.py` |
 
 ## 14. Reprodução
 
-Ambiente em `environment.yml`. Os caminhos são lidos por `src/tbm/paths.py` a partir de
+Ambiente em `environment.yml`. Os caminhos são lidos por `src/derretimento_basal/paths.py` a partir de
 `config/paths.yaml` (copiar de `config/paths.example.yaml`) ou das variáveis LINGUA_DATA,
 PROJECT_DIR e WORKSPACE_DIR:
 
@@ -381,7 +380,7 @@ tabelas de saída ficam em `results/tables/` e as figuras em `figures/`; os cade
 
 ## 15. Pendências
 
-1. Renomear os arquivos com prefixo de planejamento (`L05_...` para `tongue_basal_melt.py` etc.) e
+1. Renomear os arquivos com prefixo de planejamento (`L05_...` para `estimar_derretimento_lingua.py` etc.) e
    atualizar `docs/script_index.csv` e as tabelas de `results/tables/`, que ainda usam o prefixo.
 2. O preregistro cita os nomes antigos de arquivo e de pasta (`pipeline/`, `outputs/`); acrescentar
    uma nota no topo ou deixar só a correspondência pelo índice.

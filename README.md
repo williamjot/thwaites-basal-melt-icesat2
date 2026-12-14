@@ -16,18 +16,18 @@ The mélange, crevasse and ice-shelf mechanics analysis of the same area is in t
 
 ```
 config/            paths.example.yaml -> copy to paths.yaml (not versioned) with the local data folders
-src/tbm/           paths.py (directory layout), steps.py (load one step from another by id)
+src/derretimento_basal/  paths.py (directory layout), steps.py + mapa_etapas.py (load one step from another by id), and code copied from the companion project (metodo_meng2025.py, caixa_aterramento.py, massa_*.py)
 workflow/          analysis steps, one script per step
-  01_preprocessing/      coherent-ice mask per cycle (L02), ATL06 base (L06a), thickness base 2019-2026 (L10)
-  02_hydrostatic_error/  hydrostatic thickness against MCoRDS radar (L03, L03b)
-  03_basal_melt/         Lagrangian basal melt (L05, L05c, L08, L09, L11)
-  04_flux_box/           Eulerian flux box of the trunk, split into sub-boxes (L13)
+  preparo/      coherent-ice mask per cycle (L02), ATL06 base (L06a), thickness base 2019-2026 (L10)
+  erro_hidrostatico/  hydrostatic thickness against MCoRDS radar (L03, L03b)
+  derretimento/         Lagrangian basal melt (L05, L05c, L08, L09, L11)
+  caixa_fluxo/           Eulerian flux box of the trunk, split into sub-boxes (L13)
 figures/           R scripts, one per figure; lib/ holds the shared style; run_all.sh renders all
 results/
   tables/          test results and summary tables (CSV)
   figure_data/     CSV files read by the figure scripts
   figures/         rendered figures (PDF, PNG preview)
-resources/         hillshade used under the maps
+resources/         hillshade used under the maps; caixa_porta_medida_resumo.csv copied from the companion project (origin and SHA in ORIGEM.md)
 docs/
   preregistration.md   criteria written before each test, and the results (in Portuguese)
   decisions.md         decision log shared with the companion repository (in Portuguese)
@@ -43,7 +43,7 @@ Each script starts with a header that states:
 - the pre-registered criteria;
 - the command to run it.
 
-Steps keep the identifiers (L2, L5c, L11...) used in the pre-registration and the decision log. On disk they are zero-padded, for example `L05c_melt_by_period_origin.py`.
+Steps keep the identifiers (L2, L5c, L11...) used in the pre-registration and the decision log. The identifier is no longer part of the file name: it is mapped to the script in `src/derretimento_basal/mapa_etapas.py` (zero-padded there, e.g. `L05c` -> `estimar_derretimento_origem_periodo.py`).
 
 ## Workflow
 
@@ -51,26 +51,26 @@ Run every command from the repository root, in this order.
 
 | Step | Script | Role |
 |---|---|---|
-| L02 | `workflow/01_preprocessing/L02_coherent_ice_mask.py` | Date-specific mask of coherent ice on the tongue (1-km cells per ICESat-2 cycle) |
-| L03 | `workflow/02_hydrostatic_error/L03_hydrostatic_error.py` | Hydrostatic thickness against MCoRDS radar, 2009–2018, as a function of distance to the grounding line |
-| L03b | `workflow/02_hydrostatic_error/L03b_hydrostatic_error_coherent.py` | Same, coherent ice only; gives the thickness correction used downstream |
-| L05 | `workflow/03_basal_melt/L05_tongue_basal_melt.py` | Thickness (L04) and Lagrangian melt 2019–2024 |
-| L05c | `workflow/03_basal_melt/L05c_melt_by_period_origin.py` | Melt per period with parcel origin at the start of each period |
-| L08 | `workflow/03_basal_melt/L08_melt_alternative_methods.py` | Exponential melt curve and Eulerian flux box, against the Lagrangian result |
-| L09 | `workflow/03_basal_melt/L09_grounding_line_crossing.py` | Parcels that cross the grounding line in 2019–2024 |
-| L06a | `workflow/01_preprocessing/L06a_atl06_base.py` | ATL06 r007 base table of the tongue box, 2018–2026 |
-| L10 | `workflow/01_preprocessing/L10_thickness_base_2026.py` | Thickness base 2019.0–2026.72 with a composite grounding line per year |
-| L11 | `workflow/03_basal_melt/L11_melt_by_period.py` | Melt per period 2019–2026 and detectable change between periods |
-| L13 | `workflow/04_flux_box/L13_flux_gate_subboxes.py` | Flux box of the trunk split into grounded and grounding-line sub-boxes |
+| L02 | `workflow/preparo/mascarar_gelo_coerente.py` | Date-specific mask of coherent ice on the tongue (1-km cells per ICESat-2 cycle) |
+| L03 | `workflow/erro_hidrostatico/avaliar_erro_hidrostatico.py` | Hydrostatic thickness against MCoRDS radar, 2009–2018, as a function of distance to the grounding line |
+| L03b | `workflow/erro_hidrostatico/avaliar_erro_hidrostatico_coerente.py` | Same, coherent ice only; gives the thickness correction used downstream |
+| L05 | `workflow/derretimento/estimar_derretimento_lingua.py` | Thickness (L04) and Lagrangian melt 2019–2024 |
+| L05c | `workflow/derretimento/estimar_derretimento_origem_periodo.py` | Melt per period with parcel origin at the start of each period |
+| L08 | `workflow/derretimento/comparar_metodos_derretimento.py` | Exponential melt curve and Eulerian flux box, against the Lagrangian result |
+| L09 | `workflow/derretimento/cruzar_linha_aterramento.py` | Parcels that cross the grounding line in 2019–2024 |
+| L06a | `workflow/preparo/montar_base_atl06.py` | ATL06 r007 base table of the tongue box, 2018–2026 |
+| L10 | `workflow/preparo/montar_base_espessura.py` | Thickness base 2019.0–2026.72 with a composite grounding line per year |
+| L11 | `workflow/derretimento/estimar_derretimento_por_periodo.py` | Melt per period 2019–2026 and detectable change between periods |
+| L13 | `workflow/caixa_fluxo/dividir_caixa_fluxo.py` | Flux box of the trunk split into grounded and grounding-line sub-boxes |
 
-Steps that reuse earlier ones call `load_step("L5")`. Two steps load scripts of the companion basin-scale project (THWAITES-PROJECT) with `load_external(...)`:
+Steps that reuse earlier ones call `load_step("L5")`; the identifier is resolved by the explicit map in `src/derretimento_basal/mapa_etapas.py` (see also `docs/MAPA_ETAPAS.md` and the `Snakefile`). The two steps that used code of the companion basin-scale project (THWAITES-PROJECT) now import it from copies versioned here, with the function bodies unchanged (AST hashes in `tests/hashes_ast_origem.csv`):
 
-| Step | Companion script |
-|---|---|
-| L03 | `40_meng_replica` (ATL06 points, tide and firn helpers of the Meng et al. 2025 replica) |
-| L13 | `28b_caixa_aterramento` (flux-gate budget) |
+| Step | Module in `src/derretimento_basal/` | Copied from the companion project |
+|---|---|---|
+| L03 (and every step that uses `meng`) | `metodo_meng2025.py`: direct reproduction of the method of Meng et al. (2025, ERL 20, 084016, doi:10.1088/1748-9326/ade729) | `comum/meng2025.py` |
+| L13 | `caixa_aterramento.py` (flux-gate budget; not Meng), with `massa_firn_gia.py` and `massa_entrada_saida.py` | `balancear_caixa_aterramento.py`, `comum/caixa_aterramento.py`, `thwaites_dyn.massa` |
 
-The companion project is located through `project_dir` in `config/paths.yaml`. L13 is run with the environment variables `CAIXA_PORTA_MEDIDA=1 CAIXA_NBOOT=50`.
+The companion project is still read for data (`project_dir` in `config/paths.yaml`), not for code. L13 is run with the environment variables `CAIXA_PORTA_MEDIDA=1 CAIXA_NBOOT=50`.
 
 Figures: `bash figures/run_all.sh` renders the four figures into `results/figures`.
 

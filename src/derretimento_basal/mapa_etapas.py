@@ -4,7 +4,9 @@
 `tests/test_layout.py` leem este dicionário; `docs/MAPA_ETAPAS.md` e o `Snakefile` o repetem para
 leitura humana (o teste de layout confere que os três concordam).
 
-Os identificadores L02…L13 vêm do pré-registro (docs/preregistration.md) e não mudam.
+Os identificadores L02…L13 vêm do pré-registro (docs/preregistration.md) e não mudam. L90 é a
+exportação de tabelas derivadas (tarefa E3): não faz parte do pré-registro e só recebeu um L-id
+porque o carregador e os testes exigem esse formato.
 """
 from __future__ import annotations
 
@@ -20,4 +22,5 @@ ETAPAS: dict[str, str] = {
     "L09": "workflow/derretimento/cruzar_linha_aterramento.py",
     "L11": "workflow/derretimento/estimar_derretimento_por_periodo.py",
     "L13": "workflow/caixa_fluxo/dividir_caixa_fluxo.py",
+    "L90": "workflow/exportacao/exportar_tabelas_derivadas.py",
 }

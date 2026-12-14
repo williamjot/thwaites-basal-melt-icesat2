@@ -15,24 +15,27 @@ The mélange, crevasse and ice-shelf mechanics analysis of the same area is in t
 ## Layout
 
 ```
-config/            paths.example.yaml -> copy to paths.yaml (not versioned) with the local data folders
-src/derretimento_basal/  paths.py (directory layout), steps.py + mapa_etapas.py (load one step from another by id), and code copied from the companion project (metodo_meng2025.py, caixa_aterramento.py, massa_*.py)
+config/            paths.example.yaml -> copy to paths.yaml (not versioned) with the local data folders; caixa_fluxo.yaml (parameters of L13, one section per script)
+src/derretimento_basal/  package `derretimento_basal`: paths.py (directory layout), steps.py + mapa_etapas.py (load one step from another by id), and code copied from the companion project (metodo_meng2025.py, caixa_aterramento.py, massa_*.py)
 workflow/          analysis steps, one script per step
   preparo/      coherent-ice mask per cycle (L02), ATL06 base (L06a), thickness base 2019-2026 (L10)
   erro_hidrostatico/  hydrostatic thickness against MCoRDS radar (L03, L03b)
   derretimento/         Lagrangian basal melt (L05, L05c, L08, L09, L11)
   caixa_fluxo/           Eulerian flux box of the trunk, split into sub-boxes (L13)
+  exportacao/            exportar_tabelas_derivadas.py (L90): writes the derived tables and figure data that had no script (not a pre-registered step)
 figures/           R scripts, one per figure; lib/ holds the shared style; run_all.sh renders all
 results/
   tables/          test results and summary tables (CSV)
   figure_data/     CSV files read by the figure scripts
   figures/         rendered figures (PDF, PNG preview)
-resources/         hillshade used under the maps; caixa_porta_medida_resumo.csv copied from the companion project (origin and SHA in ORIGEM.md)
+resources/         hillshade used under the maps; caixa_porta_medida_resumo.csv copied from the companion project (origin and SHA in ORIGEM.md); MANIFESTO.csv lists every copied file with its origin and SHA-1
 docs/
   preregistration.md   criteria written before each test, and the results (in Portuguese)
-  decisions.md         decision log shared with the companion repository (in Portuguese)
+  decisions.md         decisions of this repository (D35–D41; new ones start at D56), with a pointer to the companion log (in Portuguese)
+  arquivo/             shared decision log up to D46, kept for reference
+  MAPA_ETAPAS.md       step identifiers -> script names
   script_index.csv     former script names -> current paths
-tests/             layout checks
+tests/             layout checks, checks of the code copied from the companion project, and integrity tests (every number in the texts against results/tables, via tests/afirmacoes.csv)
 ```
 
 Each script starts with a header that states:
@@ -42,6 +45,8 @@ Each script starts with a header that states:
 - its inputs and outputs;
 - the pre-registered criteria;
 - the command to run it.
+
+Site with the notebooks: https://williamjot.github.io/thwaites-basal-melt-icesat2/
 
 Steps keep the identifiers (L2, L5c, L11...) used in the pre-registration and the decision log. The identifier is no longer part of the file name: it is mapped to the script in `src/derretimento_basal/mapa_etapas.py` (zero-padded there, e.g. `L05c` -> `estimar_derretimento_origem_periodo.py`).
 
@@ -95,6 +100,20 @@ Values are m/yr of ice, ±1σ from a jackknife over groups of reference ground t
 | Change detected: TEIS 0–20 km, 2021.5–24 minus 2019–21.5 | −6 ± 2 | L11 |
 
 The Lagrangian and flux-box estimates of the trunk agree once the flux box uses the floating area of each year (L13, T1).
+
+## Insumos e diferenças em relação ao thwaites-dynamic-thinning
+
+Este repositório e o irmão `thwaites-dynamic-thinning` não usam os mesmos insumos de velocidade e de firn. A diferença está declarada aqui, sem decidir qual é a correta: isso é o memorando M3-j. Prova: inventário I2b (2026-12-14), com os arquivos listados, tamanhos e datas lidos em disco.
+
+| Insumo | Aqui (lagrangiano L03–L11) | Aqui (caixa L13) e no irmão |
+|---|---|---|
+| Velocidade ITS_LIVE | `velocity_itslive_annual.nc`, **120 m**, 2019-01-01 a 2025-01-01 (n = 7), pelo `Velocidade` de `metodo_meng2025.py` | `itslive_anual_480m.nc`, **480 m**, 2018 a 2025 (n = 8), produzido pelo irmão (`baixar_auxiliares.itslive(fator=4)`) |
+| Firn (FAC) | **IMAU-FDM** 2018–2023 (L03, L05, L05c, L08, L09); IMAU-FDM emendado com GEMB em L10 e L11 | **GEMB** (`gemb_fac_dominio.nc`) |
+| SMB | RACMO 2018–2022 + GEMB 2023 em diante, com viés (`smb_e_firn`) | GEMB (`gemb_smb_dominio.nc`) |
+
+- `gemb_fac_dominio.nc` é **o mesmo arquivo** nos dois repositórios (2017,04–2025,96, n = 108, 10 km; 7 503 746 B). L10 o lê aqui; a cadeia da caixa o lê no irmão. O `gemb_fac_2002_2025_dominio.nc` (2002–2025) só serve a uma análise de sensibilidade do irmão e não entra aqui.
+- Consequência para a comparação lagrangiano × caixa (74–84 contra 64–86 m/a no tronco): a concordância mistura o erro de método com a diferença de insumos. Este texto não diz que a concordância é ou não é robusta a essa troca; essa avaliação é do memorando M3-j.
+- O sistemático `SIS_K` da calibração Sentinel-1 da caixa (`config/caixa_fluxo.yaml`) depende da decisão A6, ainda aberta no irmão.
 
 ## Data
 

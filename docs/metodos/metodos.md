@@ -3,7 +3,7 @@
 Rascunho de 2026-12-11. Documento de métodos do repositório `thwaites-basal-melt-icesat2`, no mesmo
 formato do documento do repositório de adelgaçamento dinâmico (`thwaites-dynamic-thinning/docs/metodos`).
 Os critérios de cada etapa foram escritos antes de rodar e estão em `docs/preregistration.md`; as
-decisões compartilhadas com o projeto irmão estão em `docs/decisions.md`. Os nomes de script abaixo são os atuais (verbo + objeto, sem o identificador); `docs/MAPA_ETAPAS.md` liga cada
+as decisões deste repositório estão em `docs/decisions.md` (D35–D41; novas a partir da D56) e as do projeto irmão no registro dele (ponteiro no mesmo arquivo). Os nomes de script abaixo são os atuais (verbo + objeto, sem o identificador); `docs/MAPA_ETAPAS.md` liga cada
 identificador (L02…L13) ao nome antigo e ao novo.
 
 ## 1. Visão geral
@@ -80,6 +80,16 @@ Não há espessura por radar sobre a língua em 2019–2025: o levantamento aér
 180 km a montante e o radar terrestre USAP-DC 601860 cobre só o acampamento da zona de aterramento.
 Por isso o radar de 2009–2018 serve para medir o erro da hidrostática e não para dar a espessura do
 período.
+
+### Insumos e diferenças em relação ao thwaites-dynamic-thinning
+
+Prova: inventário I2b (2026-12-14). Este texto declara a diferença e não decide qual insumo é o correto (memorando M3-j).
+
+- **Velocidade.** Os passos lagrangianos (L03, L03b, L05, L05c, L10) usam o ITS_LIVE de **120 m** (`velocity_itslive_annual.nc`, 2019-01-01 a 2025-01-01, n = 7). A caixa (L13) e o irmão usam o de **480 m** (`itslive_anual_480m.nc`, 2018 a 2025, n = 8).
+- **Firn.** L03, L05, L05c, L08 e L09 usam o **IMAU-FDM** 2018–2023; L10 e L11 emendam IMAU-FDM com GEMB. A caixa e o irmão usam o **GEMB**.
+- **SMB.** Aqui, RACMO 2018–2022 com GEMB corrigido de viés depois; no irmão, GEMB.
+- **Mesmo arquivo.** `gemb_fac_dominio.nc` (2017,04–2025,96, n = 108, 10 km) é o mesmo nos dois repositórios.
+- **Efeito sobre a comparação.** A concordância entre o lagrangiano e a caixa do tronco mistura erro de método e diferença de insumos. `SIS_K` da caixa (`config/caixa_fluxo.yaml`) depende da decisão A6, aberta no irmão.
 
 ## 3. Base ATL06 e bordo livre
 

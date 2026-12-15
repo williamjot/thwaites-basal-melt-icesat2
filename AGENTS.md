@@ -88,7 +88,8 @@ figuras/            dados/ (exportar_tabelas_derivadas.py, L90), artigo/ (fig1..
 outputs/            tables/ (CSV de resultados; L13/), figures/dados/ (CSV lidos pelas figuras),
                     figures/artigo/ (Fig1..Fig4.pdf), figures/relatorio/ (rel_*.pdf)
 docs/               DECISOES.md, PRE_REGISTRO.md, MAPA_ETAPAS.md, script_index.csv,
-                    metodos/metodos.md, relatorio/ (relatorio.tex, .pdf, figuras/), source/ (site)
+                    metodos/metodos.md, relatorio/ (relatorio.tex, .pdf, figuras/),
+                    redirecionar_site.py (o site é o portal thwaites-notebooks, D57)
 notebooks/          cadernos 00–07 sobre as tabelas reais; estudo/ (trilha de exercícios)
 recursos/           relevo_1km.csv, caixa_porta_medida_resumo.csv (do irmão), MANIFESTO.csv, ORIGEM.md
 arquivo/            saídas antigas sem leitor e o registro compartilhado até D46 (não muda)

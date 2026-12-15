@@ -1,8 +1,14 @@
-name: Publicar documentação (GitHub Pages)
+name: Publicar redirecionamento para o portal (GitHub Pages)
 
+# Os cadernos deste repositório são publicados no portal thwaites-notebooks (decisão D57).
+# Este site só redireciona os endereços antigos para as páginas equivalentes de lá.
 on:
   push:
     branches: [main]
+    paths:
+      - "notebooks/**"
+      - "docs/redirecionar_site.py"
+      - ".github/workflows/docs.yml"
   workflow_dispatch:
 
 permissions:
@@ -22,10 +28,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Instalar dependências Sphinx
-        run: pip install -r docs/requirements.txt
-      - name: Compilar site HTML
-        run: sphinx-build -b html docs/source docs/build/html
+      - name: Gerar páginas de redirecionamento
+        run: python docs/redirecionar_site.py docs/build/html
       - name: Enviar artefato do Pages
         uses: actions/upload-pages-artifact@v3
         with:

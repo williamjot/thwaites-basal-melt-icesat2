@@ -1,0 +1,39 @@
+name: Avisar o portal de cadernos
+
+# O portal thwaites-notebooks lê daqui os cadernos, o código e o mapa das etapas a cada build
+# (decisão D57). Ele já se refaz uma vez por dia; este aviso só antecipa o build quando algo que
+# ele lê muda. Precisa do segredo PORTAL_TOKEN (token com permissão de escrita em
+# williamjot/thwaites-notebooks, guardado em Settings > Secrets > Actions, nunca no git).
+# Sem o segredo, o passo é pulado e nada falha.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "notebooks/**"
+      - "scripts/**"
+      - "analises/**"
+      - "figuras/**/*.py"
+      - "src/**"
+      - "docs/MAPA_ETAPAS.md"
+      - "Snakefile"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  avisar:
+    runs-on: ubuntu-latest
+    env:
+      TOKEN: ${{ secrets.PORTAL_TOKEN }}
+    steps:
+      - name: Disparar o build do portal
+        if: env.TOKEN != ''
+        run: |
+          curl -fsS -X POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $TOKEN" \
+            https://api.github.com/repos/williamjot/thwaites-notebooks/dispatches \
+            -d '{"event_type":"cadernos-atualizados","client_payload":{"commit":"${{ github.sha }}"}}'
+      - name: Sem PORTAL_TOKEN
+        if: env.TOKEN == ''
+        run: echo "PORTAL_TOKEN não configurado; o portal pega a mudança no build diário."

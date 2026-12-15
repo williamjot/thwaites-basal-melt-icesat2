@@ -1,6 +1,6 @@
 # Cadernos didáticos — derretimento basal da Thwaites com ICESat-2
 
-Oito cadernos Jupyter, em português, que explicam como este repositório estima o derretimento na base do gelo flutuante perto da linha de aterramento, para quem não é da área: física (flutuação, conservação de massa), matemática (derivada material, diferenças finitas, integração de trajetórias), estatística (mínimos quadrados, Monte Carlo, jackknife, detecção de mudança) e as limitações. Cada caderno ensina com **dados sintéticos** e termina com as **tabelas reais** de `results/tables/`.
+Oito cadernos Jupyter, em português, que explicam como este repositório estima o derretimento na base do gelo flutuante perto da linha de aterramento, para quem não é da área: física (flutuação, conservação de massa), matemática (derivada material, diferenças finitas, integração de trajetórias), estatística (mínimos quadrados, Monte Carlo, jackknife, detecção de mudança) e as limitações. Cada caderno ensina com **dados sintéticos** e termina com as **tabelas reais** de `outputs/tables/`.
 
 | Caderno | Assunto |
 |---|---|

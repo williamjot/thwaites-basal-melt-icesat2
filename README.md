@@ -25,7 +25,8 @@ the grounding line of Thwaites Glacier (main trunk and Thwaites Eastern Ice Shel
 downstream, coherent ice only), 2019–2026, with an Eulerian flux box on the trunk as an
 independent check. Every test was pre-registered in `docs/PRE_REGISTRO.md`. Python does the
 processing and statistics; R draws the figures. Comments, file names and documents are in
-Portuguese. Notebooks: https://williamjot.github.io/thwaites-basal-melt-icesat2/
+Portuguese. Notebooks, code walk-through and step map:
+https://williamjot.github.io/thwaites-notebooks/derretimento_basal/
 
 ## Estrutura
 
@@ -57,7 +58,7 @@ thwaites-basal-melt-icesat2/
 ├── outputs/                     tables/ (resultados, versionados) e figures/ (dados/, artigo/, relatorio/)
 ├── tests/                       regras da organização, integridade número × tabela, cópias do irmão (pytest)
 ├── notebooks/                   tutoriais dos métodos (00–07) e trilha de estudo
-├── docs/                        PRE_REGISTRO.md, DECISOES.md, MAPA_ETAPAS.md, metodos/, relatorio/, source/ (site)
+├── docs/                        PRE_REGISTRO.md, DECISOES.md, MAPA_ETAPAS.md, metodos/, relatorio/, redirecionar_site.py
 ├── recursos/                    relevo sob os mapas e arquivos copiados do irmão (MANIFESTO.csv, ORIGEM.md)
 └── arquivo/                     saídas antigas sem leitor e o registro de decisões compartilhado até D46
 ```

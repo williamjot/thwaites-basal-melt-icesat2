@@ -31,9 +31,5 @@ __pycache__/
 *.toc
 *.synctex.gz
 
-# Site Sphinx (docs/source/conf.py copia os cadernos para cá a cada build)
+# Páginas de redirecionamento para o portal (docs/redirecionar_site.py)
 docs/build/
-docs/source/cadernos/
-docs/source/estudo/
-docs/source/solucoes/
-docs/source/mapa_etapas.md

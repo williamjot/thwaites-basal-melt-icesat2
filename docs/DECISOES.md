@@ -273,3 +273,34 @@ biblioteca iguais às antigas em valor e tipo; hashes AST das cópias do irmão 
 `pytest` (organização, 782 conferências número × tabela); todos os scripts importam; os oito
 cadernos rodam com `../outputs/tables`; `desenhar_figuras_relatorio.py` roda. **Falta:** rodar a
 cadeia com os dados e conferir que `git diff --stat outputs/tables` sai vazio.
+
+## D57 — Os cadernos passam a ser publicados no portal thwaites-notebooks (2026-12-15)
+
+**O que mudou** (só publicação; nenhum caderno, método, parâmetro ou resultado):
+- O site próprio deste repositório (Sphinx em `docs/source/`, `docs/requirements.txt`) foi
+  retirado. Os cadernos 00–07, a trilha de estudo, as soluções e o mapa das etapas passam a ser
+  publicados na seção "Derretimento basal" do portal
+  https://williamjot.github.io/thwaites-notebooks/derretimento_basal/, o mesmo portal que publica os
+  cadernos do `thwaites-dynamic-thinning`. O portal também mostra cada script e cada módulo de
+  `src/derretimento_basal/` como caderno de leitura, uma célula por função, e a tabela das etapas
+  tirada do `Snakefile`.
+- **O portal não guarda cópia.** A cada build ele lê este repositório (`notebooks/`, `scripts/`,
+  `analises/`, `figuras/`, `src/`, `docs/MAPA_ETAPAS.md`, `Snakefile`); um teste de lá confere que
+  o código de cada caderno de leitura tem a mesma árvore sintática do arquivo daqui. Caderno se
+  corrige aqui, nunca no portal.
+- O endereço antigo (https://williamjot.github.io/thwaites-basal-melt-icesat2/) continua de pé:
+  `docs/redirecionar_site.py` gera uma página por página antiga, que redireciona para a
+  equivalente no portal, e o `.github/workflows/docs.yml` publica essas páginas.
+- `.github/workflows/avisar_portal.yml` pede um build ao portal quando algo que ele lê muda aqui.
+  Precisa do segredo `PORTAL_TOKEN` no GitHub (nunca no git); sem ele não faz nada, e o portal
+  pega a mudança no build diário.
+
+**Por quê.** Os dois repositórios tratam do mesmo sistema e o irmão já publica no portal; dois
+sites com o mesmo tema e estilos diferentes dividiam o leitor. Ler a fonte a cada build, em vez de
+copiar, evita a deriva que já aconteceu no portal com os cadernos do irmão: as seções "Simulação
+com dados reais" foram escritas só lá e não existem na origem.
+
+**Como foi conferido.** O portal compila com aviso tratado como erro; nenhum link interno
+quebrado; os 12 cadernos copiados são idênticos byte a byte aos daqui; os 29 arquivos `.py` viram
+cadernos com a mesma árvore sintática (Python 3.10 e 3.14). As páginas de redirecionamento cobrem
+todas as páginas que o site antigo gerava.

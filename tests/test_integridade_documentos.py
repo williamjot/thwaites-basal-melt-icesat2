@@ -1,12 +1,12 @@
-"""Integridade número × tabela: cada número-chave dos textos confere com `results/tables/`.
+"""Integridade número × tabela: cada número-chave dos textos confere com `outputs/tables/`.
 
 Cada linha de `tests/afirmacoes.csv` diz: neste arquivo de texto (`arquivo`), o trecho literal
-(`trecho`) traz um número; a expressão `calculo` o recalcula a partir de `results/tables/` (ou de
-`results/figure_data/`, quando a tabela de origem ainda não é gerada por script) e, arredondado a
+(`trecho`) traz um número; a expressão `calculo` o recalcula a partir de `outputs/tables/` (ou de
+`outputs/figures/dados/`, quando a tabela de origem ainda não é gerada por script) e, arredondado a
 `casas`, ele deve coincidir com `esperado`.
 
-Escopo: `README.md`, `Report/relatorio.tex`, `docs/metodos/metodos.md`, `docs/preregistration.md`.
-Ficam de fora os cadernos (`notebooks/`) e `docs/decisions.md` (cópia do registro compartilhado
+Escopo: `README.md`, `docs/relatorio/relatorio.tex`, `docs/metodos/metodos.md`, `docs/PRE_REGISTRO.md`.
+Ficam de fora os cadernos (`notebooks/`) e `docs/DECISOES.md` (cópia do registro compartilhado
 com outros repositórios).
 
 Divergências conhecidas entre texto e tabela ficam como `xfail(strict=True)` com o código `DIV-xx`
@@ -33,8 +33,8 @@ import pandas as pd
 import pytest
 
 REPO = Path(__file__).resolve().parents[1]
-TAB = REPO / "results" / "tables"
-FIG = REPO / "results" / "figure_data"
+TAB = REPO / "outputs" / "tables"
+FIG = REPO / "outputs" / "figures" / "dados"
 RHO_I = 917.0  # kg/m3, gelo
 RHO_W = 1028.0  # kg/m3, água do mar
 
@@ -268,5 +268,5 @@ def test_numero_do_texto_bate_com_tabela(ident, arquivo, trecho, calculo, espera
 def test_ids_unicos_e_arquivos_no_escopo():
     ids = [p.values[0] for p in AFIRMACOES]
     assert len(ids) == len(set(ids))
-    escopo = {"README.md", "Report/relatorio.tex", "docs/metodos/metodos.md", "docs/preregistration.md"}
+    escopo = {"README.md", "docs/relatorio/relatorio.tex", "docs/metodos/metodos.md", "docs/PRE_REGISTRO.md"}
     assert {p.values[1] for p in AFIRMACOES} <= escopo

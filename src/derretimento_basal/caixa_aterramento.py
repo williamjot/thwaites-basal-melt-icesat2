@@ -14,7 +14,7 @@ Origem (repositório irmão thwaites-dynamic-thinning, somente leitura):
 Commit do irmão de onde o código foi copiado: 2cfca43483d6a5d61841684f013c42366062c9cc
 
 Mudanças em relação à origem (só estas):
-  - `ROOT` e `PAI` vêm de `derretimento_basal.paths`;
+  - `ROOT` e `PAI` vêm de `derretimento_basal.caminhos`;
   - `RHO_I` e `RHO_W` são literais (917,0 e 1027,0): a origem importa `RHO_I` e `RHO_W_CAIXA` de
     `thwaites_dyn.constantes`. O experimento usa rho_w = 1027 kg m-3, diferente dos 1028 do módulo
     de Meng; os dois valores coexistem aqui, cada um no seu módulo;
@@ -30,7 +30,7 @@ import numpy as np
 import pandas as pd
 import xarray as xr
 
-from derretimento_basal import paths
+from derretimento_basal import caminhos as paths   # nome curto mantido: as constantes copiadas o usam
 
 ROOT = paths.PROJECT          # no irmão: thwaites_dyn.caminhos.ROOT
 PAI = paths.WORKSPACE         # no irmão: thwaites_dyn.caminhos.PAI (nesta caixa só entra em GL_INSAR, não copiado)

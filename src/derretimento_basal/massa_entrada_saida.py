@@ -8,7 +8,7 @@ Origem (repositório irmão thwaites-dynamic-thinning, somente leitura):
     src/thwaites_dyn/massa/entrada_saida.py
 Commit do irmão de onde o código foi copiado: 2cfca43483d6a5d61841684f013c42366062c9cc
 Mudanças em relação à origem (só estas):
-  - `ROOT` vem de `derretimento_basal.paths.PROJECT`;
+  - `ROOT` vem de `derretimento_basal.caminhos.PROJECT`;
   - `SIS_K` vem de `config/caixa_fluxo.yaml` (seção `dividir_caixa_fluxo`), com o valor 0,02 de
     `calcular_entrada_saida.SIS_K` em config/balanco_massa.yaml do irmão, no commit acima (a origem
     o lê por `thwaites_dyn.config.parametros`). O valor depende da decisão A6, aberta no irmão.
@@ -22,7 +22,7 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from derretimento_basal import paths
+from derretimento_basal import caminhos as paths   # nome curto mantido: as constantes copiadas o usam
 
 ROOT = paths.PROJECT          # no irmão: thwaites_dyn.caminhos.ROOT
 # sistemático declarado da calibração S1 (fração); config/caixa_fluxo.yaml (depende da decisão A6 do irmão)

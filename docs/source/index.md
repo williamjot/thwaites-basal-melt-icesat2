@@ -20,14 +20,14 @@ $$
 
 Uma caixa de fluxo euleriana no tronco (etapa L13) serve de controle independente.
 
-Cada teste foi escrito no pré-registro (`docs/preregistration.md`) antes de ser rodado, e os testes
+Cada teste foi escrito no pré-registro (`docs/PRE_REGISTRO.md`) antes de ser rodado, e os testes
 que falharam são relatados como falhados.
 
 ## Como ler os resultados
 
 Os valores numéricos **não são reproduzidos neste site**: eles vivem nas tabelas versionadas em
-`results/tables/` e no
-[README do repositório](https://github.com/williamjot/thwaites-basal-melt-icesat2#results-in-brief).
+`outputs/tables/` e no
+[README do repositório](https://github.com/williamjot/thwaites-basal-melt-icesat2#resultados-em-resumo).
 Os cadernos mostram o método com dados sintéticos e terminam lendo essas tabelas reais.
 
 ## Limitações conhecidas
@@ -38,10 +38,26 @@ Os cadernos mostram o método com dados sintéticos e terminam lendo essas tabel
   o conteúdo de ar do firn é mantido constante após 2025, e janelas mais curtas mudam o valor do tronco.
 - **Faixa 0–1 km do tronco.** Oscila entre períodos e fica na zona de flexão; não é interpretada.
 - **Advecção.** Uma velocidade errada desloca as parcelas e enviesa o ajuste da variação de espessura.
-- **Dados das figuras.** Alguns CSV de `results/figure_data/` vêm de uma sessão interativa anterior,
+- **Dados das figuras.** Alguns CSV de `outputs/figures/dados/` vêm de uma sessão interativa anterior,
   sem script que os gere.
 
-A lista completa e atualizada está em "Known limitations" no README do repositório.
+A lista completa e atualizada está em "Limitações conhecidas" no README do repositório.
+
+## Organização do código
+
+O repositório segue a mesma organização do irmão `thwaites-dynamic-thinning`:
+
+- `scripts/` tem a cadeia principal, um script por etapa, com nome de verbo + objeto e sem número
+  (`scripts/preparo/`, `scripts/erro_hidrostatico/`, `scripts/derretimento/`);
+- `analises/verificacao_independente/` tem os dois controles independentes (L08 e L13);
+- `src/derretimento_basal/` é a biblioteca: nenhum script importa outro;
+- `config/<pasta>.yaml` guarda os parâmetros, uma seção por script;
+- o `Snakefile` dá a ordem e as dependências (`snakemake`, `snakemake analises`,
+  `snakemake figuras`);
+- `figuras/` tem os scripts de figura e `outputs/` as tabelas e figuras geradas.
+
+Os identificadores L02…L13 do pré-registro continuam nos nomes das tabelas, nos cadernos e no
+[mapa das etapas](mapa_etapas), que liga cada um ao script atual.
 
 ## Dados
 

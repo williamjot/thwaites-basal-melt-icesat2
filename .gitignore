@@ -1,7 +1,8 @@
-# Local configuration (folders on this machine)
+# Configuração local (pastas desta máquina)
+config/caminhos.yaml
 config/paths.yaml
 
-# Data are never versioned; ICESat-2 .h5 files are never kept on disk
+# Dados nunca são versionados; arquivos .h5 do ICESat-2 nunca ficam em disco
 data/
 *.h5
 *.parquet
@@ -10,14 +11,19 @@ data/
 *.npy
 *.pkl
 
-# Rendered intermediates
-results/figures/*.svg
-results/figures/*.rds
-results/logs/
+# Marcas e saídas das etapas do Snakefile
+logs/
+.snakemake/
 
-# Python and LaTeX build files
+# Intermediários das figuras
+outputs/figures/**/*.svg
+outputs/figures/**/*.rds
+outputs/figures/**/*_preview.png
+
+# Python e LaTeX
 __pycache__/
 *.pyc
+*.egg-info/
 .pytest_cache/
 *.aux
 *.log

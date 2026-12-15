@@ -1,0 +1,21 @@
+# Derretimento basal lagrangiano (scripts/derretimento/).
+# Lido por derretimento_basal.config.parametros. Nomes iguais aos do código.
+
+compartilhados:
+  G_JK: 5     # grupos de RGT do jackknife (rgt mod G_JK)
+  FX: [[0, 1], [1, 2], [2, 3], [3, 5], [5, 8], [8, 12], [12, 20]]   # faixas finas de distância (km); cruzar_linha_aterramento, estimar_derretimento_por_periodo
+
+estimar_derretimento_origem_periodo:   # origem no início do período (L05c)
+
+cruzar_linha_aterramento:              # parcelas que cruzam a linha (L09)
+
+estimar_derretimento_por_periodo:      # períodos 2019-2026 (L11)
+  # t0, t1: limites do período; div: anos da velocidade média da divergência; span: duração mínima do ajuste (anos)
+  PER:
+    p1: {t0: 2019.0, t1: 2021.5, div: [2019, 2020, 2021], span: 2.0}
+    p2: {t0: 2021.5, t1: 2024.0, div: [2021, 2022, 2023], span: 2.0}
+    p3: {t0: 2024.0, t1: 2026.73, div: [2024, 2025], span: 2.0}
+    p3c: {t0: 2024.0, t1: 2025.96, div: [2024, 2025], span: 1.5}
+    p12: {t0: 2019.0, t1: 2024.0, div: [2019, 2020, 2021, 2022, 2023], span: 2.0}
+    total: {t0: 2019.0, t1: 2026.73, div: [2019, 2020, 2021, 2022, 2023, 2024, 2025], span: 2.0}
+  AGR: [["0–3 km", 0, 3], ["3–8 km", 3, 8], ["8–20 km", 8, 20], ["0–20 km", 0, 20]]   # faixas agregadas

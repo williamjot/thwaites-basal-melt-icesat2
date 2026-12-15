@@ -1,0 +1,14 @@
+# Copie para config/caminhos.yaml (não versionado) e aponte para as pastas de dados desta máquina.
+# As variáveis de ambiente LINGUA_DATA, PROJECT_DIR e WORKSPACE_DIR têm precedência sobre estes valores.
+
+# Dados desta cadeia: interim/ (L2_celulas, L6a_atl06, L10_segmentos, caches do derretimento)
+lingua_data: /path/to/THWAITES-PROJECT/LINGUA/data
+
+# Projeto irmão (escala de bacia): data/atl06_plataforma (extratos ATL06), data/auxiliares (fronteiras
+# MEaSUREs, firn GEMB), data/interim/meng_twgt e data/interim/caixa (geometria da caixa de fluxo),
+# outputs/tables. Só dados: o código usado daqui foi copiado para src/derretimento_basal/.
+project_dir: /path/to/THWAITES-PROJECT
+
+# Dados compartilhados: data/calving_fronts.parquet, data/grounding (linhas InSAR),
+# data/validation/mcords, data/tide_models (CATS2008-v2023)
+workspace_dir: /path/to/workspace

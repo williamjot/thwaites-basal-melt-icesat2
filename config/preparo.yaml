@@ -1,0 +1,9 @@
+# Preparo da base (scripts/preparo/).
+# Lido por derretimento_basal.config.parametros. Nomes iguais aos do código.
+
+mascarar_gelo_coerente:    # máscara de gelo coerente (L02)
+  # configurações (F m, L m) testadas; a 1ª é a principal do pré-registro (L2)
+  CONFIGS: [[15.0, 3000.0], [10.0, 3000.0], [20.0, 3000.0], [15.0, 2000.0], [15.0, 5000.0]]
+
+montar_base_espessura:     # base de espessura 2019-2026 (L10)
+  T_FAC_IMAU: 2023.98      # último tempo do IMAU-FDM; depois, IMAU(2023,98) + anomalia do GEMB

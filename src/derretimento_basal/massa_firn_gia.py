@@ -6,7 +6,7 @@ caixa de fluxo (caixa_aterramento.balanco) chama. Não reproduz Meng et al. (202
 Origem (repositório irmão thwaites-dynamic-thinning, somente leitura):
     src/thwaites_dyn/massa/firn_gia.py
 Commit do irmão de onde o código foi copiado: 2cfca43483d6a5d61841684f013c42366062c9cc
-Mudança em relação à origem: `ROOT` vem de `derretimento_basal.paths.PROJECT`.
+Mudança em relação à origem: `ROOT` vem de `derretimento_basal.caminhos.PROJECT`.
 Prova: hash AST em `tests/hashes_ast_origem.csv`.
 """
 from __future__ import annotations
@@ -15,7 +15,7 @@ import numpy as np
 import pandas as pd
 import xarray as xr
 
-from derretimento_basal import paths
+from derretimento_basal import caminhos as paths   # nome curto mantido: as constantes copiadas o usam
 
 ROOT = paths.PROJECT          # no irmão: thwaites_dyn.caminhos.ROOT
 

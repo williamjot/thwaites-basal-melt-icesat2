@@ -1,5 +1,11 @@
 # Memorandos das decisões científicas abertas (tarefa M3, 2026-12-14)
 
+> **Caminhos antigos.** Este documento é anterior à reorganização de 2026-12-15 (D56) e cita os
+> caminhos da época: `workflow/` (hoje `scripts/` e `analises/`), `results/` (`outputs/`),
+> `Report/` (`docs/relatorio/`), `figures/` (`figuras/`), `docs/decisions.md` (`docs/DECISOES.md`) e
+> `docs/preregistration.md` (`docs/PRE_REGISTRO.md`). A correspondência de cada script está em
+> `docs/MAPA_ETAPAS.md`. O texto abaixo não foi alterado.
+
 Classe **(a)**: análise sobre tabelas já versionadas. Nenhum arquivo de `results/`, `Report/`,
 `docs/` (fora este), `workflow/`, `notebooks/` ou `tests/` foi alterado. **Este documento não
 decide nada**: cada memorando traz o estado atual, os dados, o risco e as opções. A decisão é do

@@ -13,8 +13,8 @@ Oito cadernos Jupyter, em português, que explicam como este repositório estima
 | [06](06_jackknife_e_deteccao_de_mudanca.ipynb) | Jackknife por grupos de trilhas e detecção de mudança entre períodos (L11) |
 | [07](07_caixa_de_fluxo_e_limitacoes.ipynb) | Caixa de fluxo Euleriana (L08/L13), curva m(d) e limitações |
 
-**Como rodar**: abra a partir desta pasta (`notebooks/`), porque os cadernos leem `../results/tables`. Dependências: `numpy`, `pandas`, `matplotlib`, `scipy`. Os cadernos já vêm executados.
+**Como rodar**: abra a partir desta pasta (`notebooks/`), porque os cadernos leem `../outputs/tables`. Dependências: `numpy`, `pandas`, `matplotlib`, `scipy`. Os cadernos já vêm executados.
 
-**O que os cadernos não são**: não reproduzem o `workflow/` (que depende de dados em `lingua_data` e do projeto irmão), e os exemplos sintéticos simplificam a realidade de propósito.
+**O que os cadernos não são**: não reproduzem a cadeia de `scripts/` (que depende de dados em `lingua_data` e do projeto irmão), e os exemplos sintéticos simplificam a realidade de propósito.
 
 A pasta [`estudo/`](estudo/README.md) tem um caderno de física e matemática e um de estatística, com exercícios de código e conferência automática. Comece por ela se o objetivo é aprender os métodos.

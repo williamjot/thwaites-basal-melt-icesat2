@@ -14,7 +14,7 @@ Origem (repositório irmão thwaites-dynamic-thinning, somente leitura):
 Commit do irmão de onde o código foi copiado: 2cfca43483d6a5d61841684f013c42366062c9cc
 
 O que foi mudado em relação à origem (e só isto):
-  - `ROOT` e `PAI` vêm de `derretimento_basal.paths` (PROJECT e WORKSPACE), no lugar de
+  - `ROOT` e `PAI` vêm de `derretimento_basal.caminhos` (PROJECT e WORKSPACE), no lugar de
     `thwaites_dyn.caminhos`; os valores são os mesmos da origem com a configuração atual;
   - `RHO_I` e `RHO_W` são literais (917,0 e 1028,0), os valores de `thwaites_dyn.constantes`
     no commit acima;
@@ -31,7 +31,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from derretimento_basal import paths
+from derretimento_basal import caminhos as paths   # nome curto mantido: as constantes copiadas o usam
 
 ROOT = paths.PROJECT          # no irmão: thwaites_dyn.caminhos.ROOT (raiz do repositório irmão)
 PAI = paths.WORKSPACE         # no irmão: thwaites_dyn.caminhos.PAI (= ROOT.parents[1] = workspace_dir)

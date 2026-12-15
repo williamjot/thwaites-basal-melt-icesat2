@@ -4,10 +4,10 @@ Oito cadernos Jupyter, em português, que explicam como o repositório estima o 
 do gelo flutuante perto da linha de aterramento: física (flutuação, conservação de massa),
 matemática (derivada material, diferenças finitas, integração de trajetórias), estatística (mínimos
 quadrados, Monte Carlo, jackknife, detecção de mudança) e as limitações. Cada caderno ensina com
-**dados sintéticos** e termina com as **tabelas reais** de `results/tables/`.
+**dados sintéticos** e termina com as **tabelas reais** de `outputs/tables/`.
 
 As saídas exibidas são as gravadas nos cadernos originais; o site não os executa. Links para
-arquivos do repositório (como `../results/tables`) só funcionam no clone local.
+arquivos do repositório (como `../outputs/tables`) só funcionam no clone local.
 
 ```{toctree}
 :maxdepth: 1

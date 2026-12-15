@@ -14,7 +14,7 @@ foi conferido.
 Derretimento basal lagrangiano, medido com o ICESat-2, perto da linha de aterramento da Geleira
 Thwaites (tronco e Thwaites Eastern Ice Shelf, TEIS), de 2019 a 2026, com uma caixa de fluxo
 euleriana (L13) como controle independente. Descrição em `README.md`; método em
-`docs/metodos/metodos.md`; critérios escritos antes de cada teste em `docs/preregistration.md`.
+`docs/metodos/metodos.md`; critérios escritos antes de cada teste em `docs/PRE_REGISTRO.md`.
 
 ## 2. Como se comportar
 
@@ -41,15 +41,13 @@ euleriana (L13) como controle independente. Descrição em `README.md`; método 
 ## 3. Regras invioláveis
 
 1. **Nenhum resultado muda em silêncio.** Toda divergência entre texto, tabela e código é
-   listada explicitamente. Se um número do texto (`README.md`, `Report/relatorio.tex`,
-   `docs/metodos/metodos.md`) não bate com `results/tables/`, relate; não corrija o texto nem a
+   listada explicitamente. Se um número do texto (`README.md`, `docs/relatorio/relatorio.tex`,
+   `docs/metodos/metodos.md`) não bate com `outputs/tables/`, relate; não corrija o texto nem a
    tabela sem autorização.
 2. **Nenhum número entra no texto sem tabela de origem.** Todo valor citado no texto vem de um
-   CSV versionado em `results/tables/` (e dos CSVs que vierem a ser criados na Fase 2, para os
-   números que hoje não têm tabela) ou de `config/`. Um teste de integridade deve conferir isso,
-   **mas esse teste ainda não existe aqui**: `tests/` tem só `test_layout.py`, que confere
-   organização, não números. O teste de integridade (com `tests/afirmacoes.csv`) é tarefa da
-   Fase 2 (ver `docs/PLANO_REVISAO.md`). Até lá, a conferência é manual e vai descrita no PR.
+   CSV versionado em `outputs/tables/` (ou, enquanto não houver tabela, de
+   `outputs/figures/dados/`) ou de `config/`. `tests/test_integridade_documentos.py` confere cada
+   número listado em `tests/afirmacoes.csv`; número novo no texto entra também nesse CSV.
 3. **O `.h5` bruto nunca fica em disco.** A aquisição do ATL06 é feita no repositório irmão
    (`data/atl06_plataforma`); **aqui não se baixa `.h5`**. Se algum dia este repositório baixar,
    vale a mesma regra do irmão: busca de metadados primeiro; depois um grânulo por vez, baixando
@@ -62,112 +60,93 @@ euleriana (L13) como controle independente. Descrição em `README.md`; método 
 
 ## 4. Como o repositório está organizado
 
-### 4a. Estrutura atual
+Reorganizado em 2026-12-15 (branch `reorganizar-como-irmao`) no modelo do repositório irmão
+`thwaites-dynamic-thinning`: mesma divisão de pastas, nomes, cabeçalhos, `config/<pasta>.yaml`,
+`Snakefile` com marcas e testes de organização. Ciência e resultados não mudaram (seção 4c).
 
-Conferida em 2026-12-13 no branch `williamjot/fase0-agents` (cópia do branch
-`williamjot/revisao-cientifica-derretimento-basal`).
+### 4a. Estrutura
 
 ```
-workflow/           etapas da análise, um script por etapa (verbo + objeto, sem número)
+scripts/            cadeia principal, um script por etapa (verbo + objeto, sem número)
   preparo/                L02, L06a, L10
   erro_hidrostatico/      L03, L03b
-  derretimento/           L05, L05c, L08, L09, L11
-  caixa_fluxo/            L13
-src/derretimento_basal/   paths.py, steps.py + mapa_etapas.py (load_step), e o código copiado do irmão:
-                          metodo_meng2025.py, caixa_aterramento.py, massa_firn_gia.py, massa_entrada_saida.py
-results/            tables/ (CSV de resultados), figure_data/ (CSV lidos pelas figuras), figures/
-figures/            basal_melt/ (scripts R e report_figures.py), lib/ (estilo), run_all.sh
-docs/               decisions.md, preregistration.md, script_index.csv, MAPA_ETAPAS.md, metodos/metodos.md
-Report/             relatorio.tex, relatorio.pdf e figuras/ (relatório técnico)
+  derretimento/           L05, L05c, L09, L11
+  marcar_etapas_feitas.py marca como feitas as etapas cujas saídas já existem
+analises/
+  verificacao_independente/   L08 (dois métodos alternativos), L13 (sub-caixas da caixa de fluxo)
+src/derretimento_basal/   biblioteca: caminhos.py, config.py, constantes.py,
+                          geometria/ (domínio, linha de aterramento), espessura/ (máscara coerente,
+                          correção hidrostática, segmentos de L04), forcantes/ (velocidade),
+                          derretimento/ (origem, advecção lagrangiana, ajustes),
+                          e o código copiado do irmão (raiz do pacote): metodo_meng2025.py,
+                          caixa_aterramento.py, massa_firn_gia.py, massa_entrada_saida.py
+config/             preparo.yaml, erro_hidrostatico.yaml, derretimento.yaml,
+                    verificacao_independente.yaml, caixa_fluxo.yaml (lido pelo módulo copiado),
+                    caminhos.example.yaml (copiar para caminhos.yaml, não versionado)
+figuras/            dados/ (exportar_tabelas_derivadas.py, L90), artigo/ (fig1..fig4 em R),
+                    relatorio/ (desenhar_figuras_relatorio.py), lib/ (comum.R, estilo, mapas)
+outputs/            tables/ (CSV de resultados; L13/), figures/dados/ (CSV lidos pelas figuras),
+                    figures/artigo/ (Fig1..Fig4.pdf), figures/relatorio/ (rel_*.pdf)
+docs/               DECISOES.md, PRE_REGISTRO.md, MAPA_ETAPAS.md, script_index.csv,
+                    metodos/metodos.md, relatorio/ (relatorio.tex, .pdf, figuras/), source/ (site)
 notebooks/          cadernos 00–07 sobre as tabelas reais; estudo/ (trilha de exercícios)
-resources/          relevo_1km.csv (relevo sombreado sob os mapas), caixa_porta_medida_resumo.csv (do irmão; ORIGEM.md)
-tests/              test_layout.py, test_copias_irmao.py, hashes_ast_origem.csv
-config/             paths.example.yaml (copiar para paths.yaml, não versionado)
+recursos/           relevo_1km.csv, caixa_porta_medida_resumo.csv (do irmão), MANIFESTO.csv, ORIGEM.md
+arquivo/            saídas antigas sem leitor e o registro compartilhado até D46 (não muda)
+tests/              test_organizacao.py, test_integridade_documentos.py + afirmacoes.csv,
+                    test_copias_irmao.py + hashes_ast_origem.csv
+logs/etapas/        marcas <etapa>.ok do Snakefile (não versionado)
 ```
 
-Fatos que condicionam qualquer mudança:
+### 4b. Regras da organização (as mesmas do irmão; `tests/test_organizacao.py` confere)
 
-- **Código do repositório irmão trazido para cá (tarefa E1, 2026-12-14).** O que L03 e L13 carregavam
-  com `load_external` agora é versionado em `src/derretimento_basal/` (`metodo_meng2025.py`,
-  `caixa_aterramento.py`, `massa_firn_gia.py`, `massa_entrada_saida.py`), copiado do commit
+- **Script = orquestração.** Nenhum script importa outro: sem `load_step`, sem
+  `spec_from_file_location`, sem `sys.path.insert`. Código usado por mais de uma etapa fica em
+  `src/derretimento_basal/`; o `docs/MAPA_ETAPAS.md` diz de que etapa veio cada função.
+- **Nome = verbo no infinitivo + objeto**, sem número. A ordem está no `Snakefile`.
+- **Parâmetros em `config/<pasta>.yaml`**, uma seção por script e `compartilhados`, lidos com
+  `config.parametros("<pasta>", "<script>")`. Chave repetida entre `compartilhados` e a seção é erro.
+  Número com expoente no YAML precisa de ponto (`1.0e3`), senão vira texto.
+- **Todo script começa com um docstring** em português: método, entradas, saídas e
+  `Uso (da raiz do repositório):` seguido de `python <caminho do script>`.
+- **`Snakefile`**: dicionário `ETAPAS` (script, dependências, config, argumentos), com o
+  identificador do pré-registro num comentário em cada linha; cada etapa grava
+  `logs/etapas/<etapa>.ok`. `snakemake` roda a cadeia; `snakemake analises`, `snakemake figuras`
+  e `snakemake tudo` o resto. Quem já tem as saídas roda antes
+  `python scripts/marcar_etapas_feitas.py`.
+- **Caminhos só em `src/derretimento_basal/caminhos.py`.** Nenhum outro módulo calcula a raiz.
+
+### 4c. Fatos que condicionam qualquer mudança
+
+- **Código do repositório irmão trazido para cá (tarefa E1, 2026-12-14).** `metodo_meng2025.py`,
+  `caixa_aterramento.py`, `massa_firn_gia.py` e `massa_entrada_saida.py` foram copiados do commit
   `2cfca43483d6a5d61841684f013c42366062c9cc` do irmão, com o corpo das funções inalterado
-  (`tests/hashes_ast_origem.csv`, conferido por `tests/test_copias_irmao.py`). `load_external` foi
-  removido. O irmão continua sendo lido por **dados** (`project_dir`): ATL06, grades, `geometria.nc`.
-  O código que reproduz Meng et al. (2025) leva isso escrito no cabeçalho e em cada função.
-- **Histórico do git.** `origin/main` agora aponta para `d19b8cc`, que é ancestral deste branch
-  (reconciliado pelo autor em 2026-12-13). O `main` antigo, `4ac2752`, tinha árvore idêntica à
-  de `660d88c` (`git diff --stat 4ac2752 660d88c` sai vazio). O ref `main` local do checkout
-  principal ainda aponta para `4ac2752`; atualizá-lo é ação do autor.
-- **Etapas se chamam pelo identificador.** `load_step("L5")` acha o script pelo dicionário explícito
-  `src/derretimento_basal/mapa_etapas.py`, não mais pelo prefixo do nome. Mudar o nome de um script
-  exige mudar o dicionário, `docs/MAPA_ETAPAS.md` e o `Snakefile`; `tests/test_layout.py` confere
-  que os três concordam.
-- **Dados grandes ficam fora do repositório** (`lingua_data`, `project_dir`, `workspace_dir`,
-  em `config/paths.yaml`; `src/derretimento_basal/paths.py:38-42`). Nada aqui roda sem essas pastas.
-- **Cada script abre com um cabeçalho** que inclui a linha `Run (from the repository root):`,
-  exigida por `tests/test_layout.py` (`test_headers_have_run_line`).
-- **`Snakefile` e `docs/MAPA_ETAPAS.md`** dão a ordem e a correspondência entre identificadores e
-  nomes. O `Snakefile` só descreve ordem e dependências; não foi executado (snakemake não instalado
-  no ambiente da tarefa E1). Não há `config/<pasta>.yaml`.
-- **Os identificadores não são contínuos.** Os scripts têm L02, L03, L03b, L05, L05c, L06a, L08,
-  L09, L10, L11 e L13. L01 é o inventário de dados (`docs/preregistration.md:9`) e L04 é um
-  estágio dentro de `L05` (`L05_tongue_basal_melt.py:39`). Os identificadores aparecem em
-  `docs/preregistration.md`, em `docs/decisions.md`, nos nomes das tabelas e nos cadernos;
-  preserve-os.
-- **`results/figure_data/lingua_*.csv` não são gerados por nenhum script** (limitação declarada
-  no `README.md`). Nenhum arquivo de `results/` é apagado ou regenerado sem pedido.
-
-### 4b. Arquitetura-alvo (PROPOSTA a aprovar pelo autor na Fase 2)
-
-Nada desta subseção está feita nem aprovado em seus detalhes. A única decisão já tomada pelo
-autor: **código, comentários, docstrings e nomes em português**, com nomes e pastas inspirados
-no repositório irmão. O resto é proposta.
-
-Regras de organização propostas (as mesmas do irmão):
-
-- **Script = orquestração.** Nenhum script importa outro; código compartilhado vai para a
-  biblioteca em `src/derretimento_basal/`. (Hoje as etapas se importam entre si por `load_step`; essa
-  mudança é a mais cara e pode ficar para depois dos nomes.)
-- **Nome = verbo no infinitivo + objeto**, sem número.
-- **Parâmetros em `config/<pasta>.yaml`**, uma seção por script.
-- **Todo script começa com um docstring**: método, entradas, saídas, uso.
-- **`Snakefile`** com a ordem e as dependências; **`docs/DECISOES.md`**; **`docs/MAPA_ETAPAS.md`**
-  (aí os identificadores L02…L13 são preservados, ligando cada nome novo ao antigo);
-  **testes de organização e de integridade**.
-
-Nome do pacote: `derretimento_basal` (decisão do autor, 2026-12-13). Renomeado de `tbm` na tarefa E1.
-
-Correspondência proposta, nome atual → nome-alvo (os nomes-alvo são sugestões):
-
-| Id | Atual | Alvo proposto |
-|---|---|---|
-| L02 | `01_preprocessing/L02_coherent_ice_mask.py` | `preparo/mascarar_gelo_coerente.py` |
-| L06a | `01_preprocessing/L06a_atl06_base.py` | `preparo/montar_base_atl06.py` |
-| L10 | `01_preprocessing/L10_thickness_base_2026.py` | `preparo/montar_base_espessura.py` |
-| L03 | `02_hydrostatic_error/L03_hydrostatic_error.py` | `erro_hidrostatico/avaliar_erro_hidrostatico.py` |
-| L03b | `02_hydrostatic_error/L03b_hydrostatic_error_coherent.py` | `erro_hidrostatico/avaliar_erro_hidrostatico_coerente.py` |
-| L05 | `03_basal_melt/L05_tongue_basal_melt.py` | `derretimento/estimar_derretimento_lingua.py` |
-| L05c | `03_basal_melt/L05c_melt_by_period_origin.py` | `derretimento/estimar_derretimento_origem_periodo.py` |
-| L08 | `03_basal_melt/L08_melt_alternative_methods.py` | `derretimento/comparar_metodos_derretimento.py` |
-| L09 | `03_basal_melt/L09_grounding_line_crossing.py` | `derretimento/cruzar_linha_aterramento.py` |
-| L11 | `03_basal_melt/L11_melt_by_period.py` | `derretimento/estimar_derretimento_por_periodo.py` |
-| L13 | `04_flux_box/L13_flux_gate_subboxes.py` | `caixa_fluxo/dividir_caixa_fluxo.py` |
-
-| Atual | Alvo proposto |
-|---|---|
-| `workflow/` | `scripts/` (pastas temáticas acima) — ou manter `workflow/`, por convenção do Snakemake |
-| `src/tbm/` | `src/derretimento_basal/` (feito na E1) |
-| `results/tables`, `figure_data`, `figures` | `resultados/tabelas`, `dados_figuras`, `figuras` — ou manter `results/` |
-| `figures/` | `figuras/` |
-| `Report/` | `relatorio/` |
-| `docs/decisions.md`, `docs/preregistration.md`, `docs/script_index.csv` | `docs/DECISOES.md`, `docs/PRE_REGISTRO.md`, absorvido por `docs/MAPA_ETAPAS.md` |
-| `docs/metodos/metodos.md`, `notebooks/`, `resources/`, `tests/` | sem mudança de lugar |
-
-Ressalvas já conhecidas (para o autor pesar): renomear `results/tables` muda o caminho citado
-no texto, nos cadernos e nos scripts R; `docs/decisions.md` é cópia do registro compartilhado
-com `thwaites-melange-crevasses` (cabeçalho do arquivo), então renomear exige coordenar os três
-repositórios; o repositório `thwaites-melange-crevasses` lê L02, L06a e L10 daqui
-(`README.md:13`).
+  (`tests/hashes_ast_origem.csv`, conferido por `tests/test_copias_irmao.py`). Na reorganização só
+  a linha de importação mudou (`from derretimento_basal import caminhos as paths`); o nome curto
+  `paths` ficou porque as constantes copiadas o usam. O hash AST depende da versão do Python: o
+  CSV foi gerado com Python 3.10 e, no 3.14, `metodo_meng2025.py:configurar` dá diferença sem que
+  o código tenha mudado. O irmão continua sendo lido por **dados** (`project_dir`).
+- **Trocas em tempo de execução.** `forcantes.velocidade.usar_velocidade()` troca o campo de
+  velocidade de `metodo_meng2025` pelo de 2019–2025 (L10 e L11 a chamam). L03 chama
+  `meng.configurar("twgt")`. Não mude o corpo de `metodo_meng2025` para evitar isso: as funções
+  copiadas leem os globais do próprio módulo.
+- **A reorganização não mudou resultado**, mas não pôde ser rodada sem os dados. Foi conferida por
+  comparação de AST de cada função antiga com a nova (75 funções, iguais fora docstrings e nomes
+  trocados) e dos parâmetros antigos com os do `config/` (29 constantes, valor e tipo). A primeira
+  execução completa deve terminar com `git diff --stat outputs/tables` vazio.
+- **Dados grandes ficam fora do repositório** (`lingua_data`, `project_dir`, `workspace_dir`, em
+  `config/caminhos.yaml`; um `config/paths.yaml` antigo ainda é lido). Nada aqui roda sem essas pastas.
+- **Os identificadores não são contínuos.** L02, L03, L03b, L05, L05c, L06a, L08, L09, L10, L11 e
+  L13; L01 é o inventário de dados (`docs/PRE_REGISTRO.md`) e L04 é um estágio dentro de L05
+  (`espessura/segmentos_l4.py`). Os identificadores aparecem no pré-registro, em `docs/DECISOES.md`,
+  nos nomes das tabelas (`L5_faixas.csv`…) e nos cadernos; preserve-os. Os nomes das tabelas não
+  mudaram.
+- **Dados de figura sem gravador.** `outputs/figures/dados/lingua_gl2019.csv`,
+  `lingua_coerente_2019.csv` e `lingua_fracao_coerente.csv` vêm de uma sessão interativa
+  (`recursos/MANIFESTO.csv`). As execuções de L05 com `--periodo`/`--rotulo` que L90 lê também não
+  estão no `Snakefile`. Nenhum arquivo de `outputs/` é apagado ou regenerado sem pedido.
+- **`thwaites-melange-crevasses` lê saídas daqui** (L02, L06a, L10 em `lingua_data`, que não
+  mudaram de nome). Se ele citar caminhos versionados deste repositório (`results/tables`,
+  `workflow/`), precisa ser atualizado lá.
 
 ## 5. Trabalho com vários agentes (Orca)
 
@@ -184,15 +163,13 @@ repositórios; o repositório `thwaites-melange-crevasses` lê L02, L06a e L10 d
 
 ## 6. Quando uma tarefa está pronta
 
-- [ ] `pytest` passa. Hoje não há xfail registrado; se surgir, cada um leva o código da
-      divergência (DIV-xx).
-- [ ] Nenhum arquivo de `results/tables/` mudou, ou cada mudança está explicada no PR com a
+- [ ] `pytest` passa. Cada xfail leva o código da divergência (DIV-xx) que o explica.
+- [ ] Nenhum arquivo de `outputs/tables/` mudou, ou cada mudança está explicada no PR com a
       causa.
-- [ ] Se tocou LaTeX (`Report/relatorio.tex`): compila sem referência ou citação indefinida e sem
+- [ ] Se tocou LaTeX (`docs/relatorio/relatorio.tex`): compila sem referência ou citação indefinida e sem
       linha passando da margem. O arquivo usa `pdflatex` (`\documentclass{article}` com
       `inputenc`); confirme o motor antes de compilar.
-- [ ] Mudança de método ou de organização registrada no registro de decisões (hoje
-      `docs/decisions.md`; a regra de numeração fica para a Fase 2), com o porquê.
+- [ ] Mudança de método ou de organização registrada no registro de decisões (`docs/DECISOES.md`), com o porquê.
 - [ ] A descrição do PR diz:
   - o que mudou;
   - por quê;
@@ -200,20 +177,22 @@ repositórios; o repositório `thwaites-melange-crevasses` lê L02, L06a e L10 d
   - como foi conferido;
   - o que ficou em aberto.
 
-## 7. Comandos que funcionam hoje
+## 7. Comandos
 
-Todos a partir da raiz do repositório. Não há `Snakefile`, nem `pip install -e .` (não existe
-`pyproject.toml` nem `setup.py`): `tests/test_layout.py` põe `src/` no `sys.path` sozinho.
+Todos a partir da raiz do repositório.
 
 ```
-conda env create -f environment.yml          # cria o ambiente thwaites-basal-melt
-cp config/paths.example.yaml config/paths.yaml   # depois edite as três pastas
-PYTHONDONTWRITEBYTECODE=1 pytest -q -p no:cacheprovider tests   # testes de organização e de cópia do irmão
-bash figures/run_all.sh                      # renderiza as figuras R em results/figures (precisa de R)
-python figures/basal_melt/report_figures.py  # figuras rel_*.pdf em results/figures, com cópia em Report/figuras (lê só results/)
-python workflow/<pasta>/<etapa>.py           # cada etapa (comando exato no cabeçalho)
+conda env create -f environment.yml          # cria o ambiente (instala o pacote com pip install -e .)
+cp config/caminhos.example.yaml config/caminhos.yaml   # depois edite as três pastas
+PYTHONDONTWRITEBYTECODE=1 pytest -q -p no:cacheprovider   # organização, integridade número × tabela, cópias do irmão
+python scripts/marcar_etapas_feitas.py       # só se as saídas já existem e não se quer refazer tudo
+snakemake -c1                                # cadeia principal (L02 … L11)
+snakemake -c1 analises                       # L08 e L13
+snakemake -c1 figuras                        # L90, figuras do artigo (R) e do relatório
+python scripts/<pasta>/<etapa>.py            # uma etapa só (comando exato no cabeçalho)
+git diff --stat outputs/tables               # depois de rodar: deve sair vazio
 ```
 
-A etapa L13 roda com `CAIXA_PORTA_MEDIDA=1 CAIXA_NBOOT=50` (`README.md:73`). Rodar qualquer
-etapa exige as pastas de dados do `config/paths.yaml` e o repositório irmão em `project_dir`;
-`pytest` e a leitura dos CSVs não exigem.
+L13 roda com `CAIXA_PORTA_MEDIDA=1 CAIXA_NBOOT=50` (o `Snakefile` define). Rodar qualquer etapa
+exige as pastas de dados do `config/caminhos.yaml` e o repositório irmão em `project_dir`;
+`pytest`, `desenhar_figuras_relatorio.py` e a leitura dos CSVs não exigem.

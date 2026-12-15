@@ -1,5 +1,7 @@
-# Python environment used to run the workflow (versions as tested, Python 3.11).
-# R 4.6.1 for the figures, with: ggplot2 4.0.3, patchwork 1.3.2, dplyr 1.2.1, tidyr 1.3.2,
+# Ambiente do projeto (versões com que os resultados foram produzidos, Python 3.11).
+# Criar da raiz do repositório: conda env create -f environment.yml (instala também o pacote
+# derretimento_basal com pip install -e .).
+# R 4.6.1 para as figuras, com: ggplot2 4.0.3, patchwork 1.3.2, dplyr 1.2.1, tidyr 1.3.2,
 # readr 2.2.0, sf 1.1.3, scales 1.4.0, tibble 3.3.1, viridisLite 0.4.3, RColorBrewer 1.1.3,
 # svglite 2.2.2, ragg 1.5.2, png 0.1.9
 name: thwaites-basal-melt
@@ -25,8 +27,10 @@ dependencies:
   - pyyaml
   - matplotlib=3.9
   - pytest
+  - snakemake-minimal>=8
   - pip
   - pip:
+      - -e .
       - earthaccess==0.16.0
       - harmony-py
       - pyTMD==3.0.9

@@ -2,8 +2,8 @@
 
 Rascunho de 2026-12-11. Documento de métodos do repositório `thwaites-basal-melt-icesat2`, no mesmo
 formato do documento do repositório de adelgaçamento dinâmico (`thwaites-dynamic-thinning/docs/metodos`).
-Os critérios de cada etapa foram escritos antes de rodar e estão em `docs/preregistration.md`; as
-as decisões deste repositório estão em `docs/decisions.md` (D35–D41; novas a partir da D56) e as do projeto irmão no registro dele (ponteiro no mesmo arquivo). Os nomes de script abaixo são os atuais (verbo + objeto, sem o identificador); `docs/MAPA_ETAPAS.md` liga cada
+Os critérios de cada etapa foram escritos antes de rodar e estão em `docs/PRE_REGISTRO.md`; as
+decisões deste repositório estão em `docs/DECISOES.md` (D35–D41; novas a partir da D56) e as do projeto irmão no registro dele (ponteiro no mesmo arquivo). Os nomes de script abaixo são os atuais (verbo + objeto, sem o identificador); `docs/MAPA_ETAPAS.md` liga cada
 identificador (L02…L13) ao nome antigo e ao novo.
 
 ## 1. Visão geral
@@ -50,16 +50,16 @@ Seção e scripts:
 
 | seção | script | pasta |
 |---|---|---|
-| Base ATL06 e bordo livre | `montar_base_atl06.py` | `workflow/preparo` |
-| Máscara de gelo coerente | `mascarar_gelo_coerente.py` | `workflow/preparo` |
-| Erro hidrostático e correção | `avaliar_erro_hidrostatico.py`, `avaliar_erro_hidrostatico_coerente.py` | `workflow/erro_hidrostatico` |
-| Espessura hidrostática e linha composta | `montar_base_espessura.py` | `workflow/preparo` |
-| Derretimento lagrangiano da língua | `estimar_derretimento_lingua.py` | `workflow/derretimento` |
-| Origem por período | `estimar_derretimento_origem_periodo.py` | `workflow/derretimento` |
-| Métodos alternativos | `comparar_metodos_derretimento.py` | `workflow/derretimento` |
-| Parcelas que cruzam a linha | `cruzar_linha_aterramento.py` | `workflow/derretimento` |
-| Derretimento por período 2019–2026 | `estimar_derretimento_por_periodo.py` | `workflow/derretimento` |
-| Caixa euleriana e sub-caixas | `dividir_caixa_fluxo.py` | `workflow/caixa_fluxo` |
+| Base ATL06 e bordo livre | `montar_base_atl06.py` | `scripts/preparo` |
+| Máscara de gelo coerente | `mascarar_gelo_coerente.py` | `scripts/preparo` |
+| Erro hidrostático e correção | `avaliar_erro_hidrostatico.py`, `avaliar_erro_hidrostatico_coerente.py` | `scripts/erro_hidrostatico` |
+| Espessura hidrostática e linha composta | `montar_base_espessura.py` | `scripts/preparo` |
+| Derretimento lagrangiano da língua | `estimar_derretimento_lingua.py` | `scripts/derretimento` |
+| Origem por período | `estimar_derretimento_origem_periodo.py` | `scripts/derretimento` |
+| Métodos alternativos | `comparar_metodos_derretimento.py` | `analises/verificacao_independente` |
+| Parcelas que cruzam a linha | `cruzar_linha_aterramento.py` | `scripts/derretimento` |
+| Derretimento por período 2019–2026 | `estimar_derretimento_por_periodo.py` | `scripts/derretimento` |
+| Caixa euleriana e sub-caixas | `dividir_caixa_fluxo.py` | `analises/verificacao_independente` |
 
 ## 2. Dados de entrada
 
@@ -371,27 +371,30 @@ precisa da área flutuante do ano.
 | mudança tronco 8–20 km, p3 − p2 | −32 ± 10 m/a | `estimar_derretimento_por_periodo.py` |
 | mudança TEIS 0–20 km, p2 − p1 | −6 ± 2 m/a | `estimar_derretimento_por_periodo.py` |
 | escala de decaimento com d | 8–10 km | `comparar_metodos_derretimento.py`, `cruzar_linha_aterramento.py` |
-| erro estrutural da hidrostática | ±150 m | `hydrostatic_error_coherent.py` |
+| erro estrutural da hidrostática | ±150 m | `avaliar_erro_hidrostatico_coerente.py` |
 
 ## 14. Reprodução
 
-Ambiente em `environment.yml`. Os caminhos são lidos por `src/derretimento_basal/paths.py` a partir de
-`config/paths.yaml` (copiar de `config/paths.example.yaml`) ou das variáveis LINGUA_DATA,
-PROJECT_DIR e WORKSPACE_DIR:
+Ambiente em `environment.yml` (instala o pacote `derretimento_basal` com `pip install -e .`). Os
+caminhos são lidos por `src/derretimento_basal/caminhos.py` a partir de `config/caminhos.yaml`
+(copiar de `config/caminhos.example.yaml`) ou das variáveis LINGUA_DATA, PROJECT_DIR e WORKSPACE_DIR:
 
 - `lingua_data`: dados intermediários deste fluxo (células, base ATL06, segmentos, caches);
 - `project_dir`: projeto irmão de escala de bacia (extratos ATL06, MEaSUREs, firn GEMB, geometria da
-  caixa, `40_meng_replica` e `28b_caixa_aterramento`);
+  caixa), lido só por dados; o código que vinha dele está copiado em `src/derretimento_basal/`;
 - `workspace_dir`: dados compartilhados (frentes, linhas InSAR, MCoRDS, modelo de maré).
 
-A ordem de execução segue a tabela da seção 1, e cada script roda a partir da raiz do repositório. As
-tabelas de saída ficam em `results/tables/` e as figuras em `figures/`; os cadernos `notebooks/00` a
+A ordem de execução e as dependências estão no `Snakefile` (`snakemake -c1` para a cadeia,
+`snakemake -c1 analises` e `snakemake -c1 figuras` para o resto); os parâmetros, em
+`config/<pasta>.yaml`. Cada script também roda sozinho a partir da raiz do repositório. As tabelas de
+saída ficam em `outputs/tables/` e as figuras em `outputs/figures/`; os cadernos `notebooks/00` a
 `07` explicam cada passo com os mesmos números.
 
 ## 15. Pendências
 
-1. Renomear os arquivos com prefixo de planejamento (`L05_...` para `estimar_derretimento_lingua.py` etc.) e
-   atualizar `docs/script_index.csv` e as tabelas de `results/tables/`, que ainda usam o prefixo.
+1. Feito: os scripts foram renomeados e reorganizados no modelo do irmão (2026-12-15; ver
+   `docs/MAPA_ETAPAS.md`). As tabelas de `outputs/tables/` mantêm o identificador no nome
+   (`L5_faixas.csv`…) de propósito, porque o pré-registro e os cadernos as citam assim.
 2. O preregistro cita os nomes antigos de arquivo e de pasta (`pipeline/`, `outputs/`); acrescentar
    uma nota no topo ou deixar só a correspondência pelo índice.
 3. O critério 3 da primeira versão do derretimento foi registrado como mal escrito; a versão por

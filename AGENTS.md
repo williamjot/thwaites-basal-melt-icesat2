@@ -90,10 +90,10 @@ outputs/            tables/ (CSV de resultados; L13/), figures/dados/ (CSV lidos
 docs/               DECISOES.md, PRE_REGISTRO.md, MAPA_ETAPAS.md, script_index.csv,
                     metodos/metodos.md, relatorio/ (relatorio.tex, .pdf, figuras/),
                     redirecionar_site.py (o site é o portal thwaites-notebooks, D57)
-notebooks/          cadernos 00–07 sobre as tabelas reais; estudo/ (trilha de exercícios)
+notebooks/          cadernos 00–11 sobre as tabelas reais; estudo/ (trilha de exercícios)
 recursos/           relevo_1km.csv, caixa_porta_medida_resumo.csv (do irmão), MANIFESTO.csv, ORIGEM.md
 arquivo/            saídas antigas sem leitor e o registro compartilhado até D46 (não muda)
-tests/              test_organizacao.py, test_integridade_documentos.py + afirmacoes.csv,
+tests/              test_organizacao.py, test_integridade_documentos.py + afirmacoes.csv, test_cadernos.py,
                     test_copias_irmao.py + hashes_ast_origem.csv
 logs/etapas/        marcas <etapa>.ok do Snakefile (não versionado)
 ```

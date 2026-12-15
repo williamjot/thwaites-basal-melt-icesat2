@@ -27,6 +27,9 @@ dependencies:
   - pyyaml
   - matplotlib=3.9
   - pytest
+  - nbformat         # tests/test_cadernos.py
+  - nbclient
+  - ipykernel
   - snakemake-minimal>=8
   - pip
   - pip:

@@ -1,0 +1,26 @@
+name: Testes
+
+# Organização, cópias do irmão, integridade número × tabela e execução dos cadernos contra
+# outputs/tables. Não precisa das pastas de dados (config/caminhos.yaml).
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: Instalar dependências dos testes e dos cadernos
+        run: pip install -r tests/requirements.txt
+      - name: Rodar os testes
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: pytest -q -p no:cacheprovider tests

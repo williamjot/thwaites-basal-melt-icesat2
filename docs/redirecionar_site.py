@@ -7,7 +7,7 @@ antigos continuem valendo, cada página dele vira uma página que redireciona pa
 equivalente do portal. A lista de páginas sai de notebooks/, como saía no site antigo:
 
     index.html, cadernos.html, estudo.html, solucoes.html, mapa_etapas.html
-    cadernos/<00–07>.html, estudo/<caderno>.html, solucoes/<caderno>.html
+    cadernos/<00–11>.html, estudo/<caderno>.html, solucoes/<caderno>.html
     404.html (qualquer outro endereço vai para a página da seção)
 
 Entradas: notebooks/0*.ipynb, notebooks/estudo/*.ipynb, notebooks/estudo/solucoes/*.ipynb.
@@ -51,17 +51,17 @@ def mapa(raiz: Path = RAIZ) -> dict[str, str]:
     nb = raiz / "notebooks"
     m = {
         "index.html": "index.html",
-        "cadernos.html": "cadernos/README.html",
-        "estudo.html": "cadernos/estudo/README.html",
-        "solucoes.html": "cadernos/estudo/README.html",
-        "mapa_etapas.html": "mapa_etapas.html",
+        "cadernos.html": "cadernos/index.html",
+        "estudo.html": "estudo/index.html",
+        "solucoes.html": "estudo/index.html",
+        "mapa_etapas.html": "referencia/mapa_etapas.html",
     }
     for p in sorted(nb.glob("0*.ipynb")):
         m[f"cadernos/{p.stem}.html"] = f"cadernos/{p.stem}.html"
     for p in sorted((nb / "estudo").glob("*.ipynb")):
-        m[f"estudo/{p.stem}.html"] = f"cadernos/estudo/{p.stem}.html"
+        m[f"estudo/{p.stem}.html"] = f"estudo/{p.stem}.html"
     for p in sorted((nb / "estudo" / "solucoes").glob("*.ipynb")):
-        m[f"solucoes/{p.stem}.html"] = f"cadernos/estudo/solucoes/{p.stem}.html"
+        m[f"solucoes/{p.stem}.html"] = f"estudo/solucoes/{p.stem}.html"
     return m
 
 

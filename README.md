@@ -57,7 +57,7 @@ thwaites-basal-melt-icesat2/
 │   └── lib/                     comum.R (caminhos), estilo e mapas (R)
 ├── outputs/                     tables/ (resultados, versionados) e figures/ (dados/, artigo/, relatorio/)
 ├── tests/                       regras da organização, integridade número × tabela, cópias do irmão (pytest)
-├── notebooks/                   tutoriais dos métodos (00–07) e trilha de estudo
+├── notebooks/                   tutoriais dos métodos (00–11) e trilha de estudo
 ├── docs/                        PRE_REGISTRO.md, DECISOES.md, MAPA_ETAPAS.md, metodos/, relatorio/, redirecionar_site.py
 ├── recursos/                    relevo sob os mapas e arquivos copiados do irmão (MANIFESTO.csv, ORIGEM.md)
 └── arquivo/                     saídas antigas sem leitor e o registro de decisões compartilhado até D46

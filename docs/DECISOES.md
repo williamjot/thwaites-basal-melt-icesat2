@@ -304,3 +304,39 @@ com dados reais" foram escritas só lá e não existem na origem.
 quebrado; os 12 cadernos copiados são idênticos byte a byte aos daqui; os 29 arquivos `.py` viram
 cadernos com a mesma árvore sintática (Python 3.10 e 3.14). As páginas de redirecionamento cobrem
 todas as páginas que o site antigo gerava.
+
+## D58 — Cadernos 08–11, figuras novas e teste de execução dos cadernos (2026-12-15)
+
+**O que mudou** (só cadernos e testes; nenhum script, parâmetro ou tabela):
+- Quatro cadernos novos para as etapas que não tinham caderno: `08_base_atl06_e_espessura`
+  (`montar_base_atl06`, `montar_base_espessura`), `09_parcelas_que_cruzam_a_linha`
+  (`cruzar_linha_aterramento`), `10_curva_m_de_d` (curva de `comparar_metodos_derretimento`) e
+  `11_derretimento_por_periodo` (`estimar_derretimento_origem_periodo`,
+  `estimar_derretimento_por_periodo`). Cada um ensina com dados sintéticos e termina nas tabelas
+  de `outputs/tables/`.
+- Figuras novas nos cadernos 00–07 e na trilha de estudo (soluções incluídas). Os identificadores
+  L02…L13 saíram da prosa dos cadernos; ficam nos nomes das tabelas, que não mudaram.
+- Caderno 04: o texto dizia que `Velocidade` usa o ITS_LIVE "2019–2022, em 480 m"; o código lê
+  `velocity_itslive_annual.nc`, de 120 m, 2019-01-01 a 2025-01-01. O texto foi corrigido.
+- `tests/test_cadernos.py` executa cada caderno contra `outputs/tables` (em memória, sem regravar)
+  e `.github/workflows/testes.yml` roda o `pytest` inteiro em todo push e pull request.
+
+**Por quê.** O site do portal mostra as saídas gravadas e não executa nada: sem o teste, um caderno
+quebrado por mudança de tabela continuaria publicado com saída antiga. Os cadernos novos cobrem as
+etapas que só eram explicadas no relatório.
+
+**O que os cadernos novos relatam sem corrigir** (regra 3.1):
+- `L10_consistencia.csv`: a conferência 1 da base de espessura **reprova** (`L10_1_passa = False`;
+  13,5 % das passagens com diferença de contagem ≤ 2 %, contra o critério de 95 %). Caderno 08.
+- `L9_0a5km.csv`: o σ de 0–5 km soma em quadratura os σ das faixas (supõe faixas independentes) e,
+  na TEIS, pula a faixa 2–3 km, cujo σ é NaN porque as 7 células dela vêm de um só grupo de
+  trilhas. O σ da TEIS sai subestimado. Caderno 09. Decisão pendente do autor.
+
+**Como foi conferido.** Os 16 cadernos rodam do começo ao fim com `../outputs/tables`; as saídas de
+texto são iguais, número a número, às da versão escrita antes da D56 (só mudam nomes de coluna e de
+tabela); `pytest` passa (889, mais os 35 xfail já registrados).
+
+
+**Portal.** O portal `thwaites-notebooks` passou a ter as duas seções com as mesmas partes
+(`cadernos/`, `estudo/`, `cadeia_scripts/`, `referencia/`). `docs/redirecionar_site.py` aponta agora
+para esses caminhos; os 20 endereços do site antigo caem em páginas que existem no build do portal.

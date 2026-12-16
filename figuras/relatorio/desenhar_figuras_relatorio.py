@@ -188,7 +188,7 @@ def caixa():
     ax[0].set(xlabel="ano", ylabel="M_b (Gt/ano)", title="derretimento da caixa, por sub-caixa")
     ax[0].legend(frameon=False, fontsize=7)
     ax[1].bar(t1.ano, t1.area_flut_km2, color="tab:blue", label="área flutuante pela linha do ano")
-    ax[1].axhline(t1.A_uni.iloc[0], color="tab:red", lw=1, label=f"área usada antes ({t1.A_uni.iloc[0]:.0f} km²)")
+    ax[1].axhline(t1.A_uni.iloc[0], color="tab:red", lw=1, label=f"área da união das linhas ({t1.A_uni.iloc[0]:.0f} km²)")
     ax[1].axhline(t1.area_flut_km2.mean(), color="k", ls="--", lw=0.8,
                   label=f"média {t1.area_flut_km2.mean():.0f} km² (f = {t1.area_flut_km2.mean()/t1.A_uni.iloc[0]:.2f})")
     ax[1].set(xlabel="ano", ylabel="área (km²)", title="área flutuante da caixa do tronco")

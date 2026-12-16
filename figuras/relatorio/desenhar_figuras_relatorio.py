@@ -92,15 +92,12 @@ def hidrostatica():
 # ---------------------------------------------------------------- mapas por célula
 def mapas():
     c = pd.read_csv(FD / "lingua_celulas.csv")
-    gl = pd.read_csv(FD / "lingua_gl2019.csv")
     campos = [("m", c.m, "derretimento basal m"), ("dh", -c.DHDt, "−DH/Dt (afinamento da parcela)"),
               ("div", -c.Hdivv, "−H ∇·v (divergência)")]
     fig, ax = plt.subplots(2, 2, figsize=(8, 7))
     ax = ax.ravel()
     for a, (_, z, tit) in zip(ax[:3], campos):
         s = a.scatter(c.x_km, c.y_km, c=z, s=9, marker="s", cmap="RdBu_r", vmin=-150, vmax=150)
-        for _, g in gl.groupby("id"):
-            a.plot(g.x_km, g.y_km, color="k", lw=0.6)
         a.set_aspect("equal")
         a.set(title=tit, xlabel="x (km, EPSG:3031)", ylabel="y (km)")
         plt.colorbar(s, ax=a, shrink=0.8, label="m/ano")

@@ -9,7 +9,6 @@
 source("figuras/lib/comum.R")
 LX <- c(-1600, -1505); LY <- c(-500, -440)
 cel <- read_csv(file.path(DADOS, "lingua_celulas.csv"), show_col_types = FALSE)
-gl <- read_csv(file.path(DADOS, "lingua_gl2019.csv"), show_col_types = FALSE)
 c19 <- read_csv(file.path(DADOS, "lingua_coerente_2019.csv"), show_col_types = FALSE)
 frac <- read_csv(file.path(DADOS, "lingua_fracao_coerente.csv"), show_col_types = FALSE) %>% filter(obs >= 500)
 fx <- read_csv(file.path(TAB, "derretimento_faixas_lingua_sensibilidade.csv"), show_col_types = FALSE)
@@ -19,7 +18,6 @@ bh <- function(t) guide_colourbar(title = t, title.position = "top", title.hjust
 pa <- ggplot(cel, aes(x_km, y_km)) + camada_relevo() +
   geom_tile(data = c19, fill = "grey85", width = 1, height = 1) +
   geom_tile(aes(fill = m), width = 1, height = 1) +
-  geom_path(data = gl, aes(x_km, y_km, group = id), colour = "black", linewidth = 0.35) +
   scale_fill_gradientn(colours = pal_div(256), limits = c(-100, 100), oob = scales::squish,
                        breaks = seq(-100, 100, 50), labels = lab_minus(), name = NULL,
                        guide = bh("Basal melt 2019–2023, Lagrangian (m yr⁻¹)")) +
@@ -28,7 +26,7 @@ pa <- ggplot(cel, aes(x_km, y_km)) + camada_relevo() +
            colour = "black", linewidth = 0.25) +
   annotate("text", x = c(LX[1] + 3, LX[1] + 13), y = LY[1] + 5.5, label = c("0", "10 km"), size = 2, family = FONT) +
   annotate("text", x = LX[2] - 2, y = LY[2] - 2, hjust = 1, vjust = 1, size = 2, family = FONT,
-           label = "grey: coherent ice in early 2019\nblack: InSAR grounding line 2019\ncells at 2019 parcel positions") +
+           label = "grey: coherent ice in early 2019\ncells at 2019 parcel positions") +
   coord_equal(xlim = LX, ylim = LY, expand = FALSE) + tema_mapa_grande() + labs(tag = "a") +
   theme(legend.position = "bottom", legend.margin = margin(-2, 0, 0, 0))
 ord <- c("<0", "0–5 km", "5–10 km", "10–20 km", "≥20 km")

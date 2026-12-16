@@ -1,10 +1,10 @@
-# Fig. 1: derretimento basal da língua (dados: L02, L05).
+# Fig. 1: derretimento basal da língua (dados: máscara coerente e derretimento da língua).
 # (a) derretimento basal lagrangiano 2019-2023 em células de 1 km nas posições de 2019, só gelo coerente;
-# (b) derretimento por faixa de distância à linha InSAR, com e sem a correção de espessura de L03b e
+# (b) derretimento por faixa de distância à linha InSAR, com e sem a correção de espessura e
 #     por metades de RGT;
 # (c) fração das células observadas da língua (v >= 1000 m/a, fora da TEIS) que são coerentes e
 #     mélange/água, por ciclo com >= 500 células.
-# Dados: outputs/figures/dados/lingua_*.csv; outputs/tables/L5_faixas_lingua_sensibilidade.csv.
+# Dados: outputs/figures/dados/lingua_*.csv; outputs/tables/derretimento_faixas_lingua_sensibilidade.csv.
 # Uso (da raiz do repositório): Rscript figuras/artigo/fig1_derretimento_lingua.R
 source("figuras/lib/comum.R")
 LX <- c(-1600, -1505); LY <- c(-500, -440)
@@ -12,7 +12,7 @@ cel <- read_csv(file.path(DADOS, "lingua_celulas.csv"), show_col_types = FALSE)
 gl <- read_csv(file.path(DADOS, "lingua_gl2019.csv"), show_col_types = FALSE)
 c19 <- read_csv(file.path(DADOS, "lingua_coerente_2019.csv"), show_col_types = FALSE)
 frac <- read_csv(file.path(DADOS, "lingua_fracao_coerente.csv"), show_col_types = FALSE) %>% filter(obs >= 500)
-fx <- read_csv(file.path(TAB, "L5_faixas_lingua_sensibilidade.csv"), show_col_types = FALSE)
+fx <- read_csv(file.path(TAB, "derretimento_faixas_lingua_sensibilidade.csv"), show_col_types = FALSE)
 bh <- function(t) guide_colourbar(title = t, title.position = "top", title.hjust = 0.5,
   barwidth = unit(45, "mm"), barheight = unit(2.2, "mm"), frame.colour = "black",
   frame.linewidth = 0.3, ticks.colour = "black")
@@ -34,12 +34,12 @@ pa <- ggplot(cel, aes(x_km, y_km)) + camada_relevo() +
 ord <- c("<0", "0–5 km", "5–10 km", "10–20 km", "≥20 km")
 f <- fx %>% filter(faixa %in% ord) %>% mutate(faixa = factor(faixa, ord))
 pts <- bind_rows(
-  f %>% filter(versao == "total") %>% transmute(faixa, valor = m_media, serie = "With L3b correction"),
+  f %>% filter(versao == "total") %>% transmute(faixa, valor = m_media, serie = "With thickness correction"),
   f %>% filter(versao == "semcorr") %>% transmute(faixa, valor = m_media, serie = "No correction"),
   f %>% filter(versao == "total") %>% transmute(faixa, valor = m_par, serie = "Even RGTs"),
   f %>% filter(versao == "total") %>% transmute(faixa, valor = m_impar, serie = "Odd RGTs"))
-cor <- c("With L3b correction" = "black", "No correction" = "#D55E00", "Even RGTs" = "#0072B2", "Odd RGTs" = "#56B4E9")
-shp <- c("With L3b correction" = 16, "No correction" = 17, "Even RGTs" = 1, "Odd RGTs" = 2)
+cor <- c("With thickness correction" = "black", "No correction" = "#D55E00", "Even RGTs" = "#0072B2", "Odd RGTs" = "#56B4E9")
+shp <- c("With thickness correction" = 16, "No correction" = 17, "Even RGTs" = 1, "Odd RGTs" = 2)
 pb <- ggplot(pts, aes(faixa, valor, colour = serie, shape = serie)) +
   geom_hline(yintercept = 0, linewidth = 0.25, colour = "grey50") +
   geom_point(size = 1.8, position = position_dodge(width = 0.5)) +

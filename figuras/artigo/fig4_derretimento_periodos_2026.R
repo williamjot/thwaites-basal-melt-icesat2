@@ -1,10 +1,10 @@
-# Fig. 4: derretimento basal lagrangiano por período 2019-2026, base L10 (dados: L11).
-# Faixas finas de distância; cheio = com a correção de L03b, vazado = sem correção; barras = +-2 sigma
+# Fig. 4: derretimento basal lagrangiano por período 2019-2026 (dados: derretimento por período).
+# Faixas finas de distância; cheio = com a correção de espessura, vazado = sem correção; barras = +-2 sigma
 # (jackknife em RGT). Faixas < 3 km são a zona de flexão, onde a espessura hidrostática não vale (sombreado).
-# Dados: outputs/figures/dados/l11_faixas.csv.
+# Dados: outputs/figures/dados/derretimento_periodo_faixas.csv.
 # Uso (da raiz do repositório): Rscript figuras/artigo/fig4_derretimento_periodos_2026.R
 source("figuras/lib/comum.R")
-F <- read_csv(file.path(DADOS, "l11_faixas.csv"), show_col_types = FALSE)
+F <- read_csv(file.path(DADOS, "derretimento_periodo_faixas.csv"), show_col_types = FALSE)
 fx <- c("0–1 km" = 0.5, "1–2 km" = 1.5, "2–3 km" = 2.5, "3–5 km" = 4, "5–8 km" = 6.5, "8–12 km" = 10, "12–20 km" = 16)
 P <- F %>% filter(faixa %in% names(fx), periodo != "total") %>%
   mutate(d = fx[faixa], periodo = recode(periodo, p1 = "2019.0–2021.5", p2 = "2021.5–2024.0", p3 = "2024.0–2026.7"),

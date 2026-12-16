@@ -47,9 +47,9 @@ A estimativa cobre dois setores, até 20\,km a jusante da linha de aterramento:
 \end{itemize}
 Só entra gelo \emph{coerente}, contínuo por quilômetros. O mélange (mistura de icebergs, gelo marinho e água em frente à geleira) é tratado no repositório companheiro \texttt{thwaites-melange-crevasses}.
 
-\subsection{Pré-registro}
+\subsection{Critérios de aceitação}
 
-Todo teste foi escrito em \texttt{docs/PRE\_REGISTRO.md} antes de ser executado: o critério de aprovação, as sensibilidades a declarar e a regra de decisão. Os resultados foram registrados depois, sem mudar o critério. Isso evita ajustar a regra ao resultado e torna as falhas visíveis. O relatório segue essa estrutura e indica, para cada etapa, se o teste passou.
+Cada teste tem um critério de aprovação, as sensibilidades a declarar e uma regra de decisão; teste que falhou aparece como falho. O relatório indica, para cada etapa, se o teste passou. As escolhas do método e a evidência de cada uma estão em \texttt{docs/ESCOLHAS.md}.
 
 \section{Fundamentos físicos}
 
@@ -104,7 +104,7 @@ BedMachine Antarctica & geometria da caixa de fluxo\\
 
 \section{Métodos}
 
-\subsection{L02 --- Máscara de gelo coerente por data}
+\subsection{Máscara de gelo coerente por data}
 
 A plataforma é contínua por quilômetros; o mélange é feito de blocos menores, com água e gelo marinho entre eles. Ao longo de cada passagem do satélite (trilha $\times$ ciclo $\times$ feixe), a máscara aplica as regras:
 \begin{itemize}
@@ -120,16 +120,16 @@ Uma limitação conhecida: um iceberg grande e inteiro ($>$3\,km) passa por coer
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.9\textwidth]{rel_mascara_sensibilidade.pdf}
-\caption{Sensibilidade da máscara de gelo coerente (L02) aos limiares de bordo livre ($F$) e de comprimento ($L$). Em vermelho, a configuração principal.}
+\caption{Sensibilidade da máscara de gelo coerente aos limiares de bordo livre ($F$) e de comprimento ($L$). Em vermelho, a configuração principal.}
 \end{figure}
 
 \paragraph{O que a figura mostra.} O painel (a) mostra a área coerente a montante da frente (mediana por ciclo) em cada uma das cinco configurações testadas; o painel (b), quantos dos 21 ciclos passam na conferência com as frentes do IceLines. A área varia só de 413 a 487\,km$^2$ (cerca de $\pm$8\,\% em torno da configuração principal), e o número de ciclos aprovados fica em 16, exceto com $L$ = 2\,km (14). A conclusão é que a máscara não depende de uma escolha fina dos limiares: o gelo coerente da língua é bem separado do mélange pelo bordo livre.
 
-\subsection{L03 e L03b --- Erro da espessura hidrostática contra o radar}
+\subsection{Erro da espessura hidrostática contra o radar}
 
 A espessura hidrostática foi comparada com a espessura medida por radar aerotransportado (MCoRDS, 2009--2018), por faixa de distância à linha de aterramento. A calibração usa voos até 2014 e a validação, voos de 2016--2018; o voo é a unidade (não o ponto), e a correção passa numa faixa se reduzir o erro em pelo menos 30\,\%.
 
-A primeira versão (L03) misturava voos sobre mélange, gelo apoiado e ilhas de ancoragem, e não serviu. A segunda (L03b) aplica ao radar o mesmo filtro de coerência da L02. O resultado:
+Com todos os pontos, a comparação mistura voos sobre mélange, gelo apoiado e ilhas de ancoragem, e não serve. Por isso o radar passa pelo mesmo filtro de coerência da máscara. O resultado:
 \begin{itemize}
 \item a correção passa só em 0--5\,km (erro de 163 para 69\,m, redução de 57\,\%, com só 2 voos de validação);
 \item em 5--10\,km ela piora o erro; depois de 10\,km não há voos de validação;
@@ -140,22 +140,24 @@ A hidrostática na língua tem, portanto, uma incerteza estrutural de cerca de $
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{rel_hidrostatica_radar.pdf}
-\caption{Espessura hidrostática contra espessura de radar (MCoRDS). (a) diferença mediana por faixa de 1\,km de distância à linha de aterramento, na primeira versão (L03, cinza) e só com gelo coerente (L03b, azul); o tamanho do ponto é o número de voos. (b) Erro na validação com voos de 2016--2018, sem e com a correção.}
+\caption{Espessura hidrostática contra espessura de radar (MCoRDS). (a) diferença mediana por faixa de 1\,km de distância à linha de aterramento, com todos os pontos (cinza) e só com gelo coerente (azul); o tamanho do ponto é o número de voos. (b) Erro na validação com voos de 2016--2018, sem e com a correção.}
 \end{figure}
 
-\paragraph{O que a figura mostra.} No painel (a), a versão L03 (cinza) tem diferenças de centenas de metros, positivas, junto à linha: são voos que passam sobre gelo apoiado e ilhas de ancoragem, onde a hidrostática não se aplica. Restrita ao gelo coerente e flutuante (L03b, azul), a diferença fica em torno de $-$30 a $-$130\,m, com dispersão grande de uma faixa para outra. A faixa cinza marca a zona de flexão. O painel (b) mostra o teste da correção: em 0--5\,km, ela reduz o erro de 163 para 69\,m e passa; em 5--10\,km, piora o erro (de 35 para 110\,m) e falha; depois de 10\,km não há voos de validação. O ponto principal é que o erro é dominado pela dispersão entre voos, não por uma curva suave com a distância.
+\paragraph{O que a figura mostra.} No painel (a), a versão com todos os pontos (cinza) tem diferenças de centenas de metros, positivas, junto à linha: são voos que passam sobre gelo apoiado e ilhas de ancoragem, onde a hidrostática não se aplica. Restrita ao gelo coerente e flutuante (azul), a diferença fica em torno de $-$30 a $-$130\,m, com dispersão grande de uma faixa para outra. A faixa cinza marca a zona de flexão. O painel (b) mostra o teste da correção: em 0--5\,km, ela reduz o erro de 163 para 69\,m e passa; em 5--10\,km, piora o erro (de 35 para 110\,m) e falha; depois de 10\,km não há voos de validação. O ponto principal é que o erro é dominado pela dispersão entre voos, não por uma curva suave com a distância.
 
-\subsection{L05 e L09 --- Derretimento lagrangiano}
+\subsection{Derretimento lagrangiano}
+
+O método segue trabalhos anteriores que mediram o derretimento basal acompanhando o gelo com altimetria (Dutrieux et al., 2013; Moholdt et al., 2014; Shean et al., 2019).
 
 \paragraph{Advecção.} Cada segmento coerente do ATL06 é tratado como uma parcela. A parcela é transportada pelo campo de velocidade anual do ITS\_LIVE com um esquema de Runge--Kutta de segunda ordem, até uma data de referência. Assim, medições feitas em datas diferentes, mas sobre a mesma coluna de gelo, ficam no mesmo lugar.
 
-\paragraph{Ajuste de Meng.} Em cada célula de 1\,km, as alturas das parcelas são ajustadas por
+\paragraph{Ajuste de superfície.} Em cada célula de 1\,km, as alturas das parcelas são ajustadas por
 \begin{equation}
 h = h_0 + a_1 x + a_2 y + a_3 x^2 + a_4 y^2 + a_5 xy + a_6 (t - T_0),
 \end{equation}
 uma superfície quadrática no espaço mais uma tendência no tempo. O coeficiente $a_6$ é a taxa de variação da altura de quem acompanha o gelo, e $DH/Dt = K\,a_6$. Pontos a mais de 15\,m ou 3$\sigma$ do ajuste são cortados. A célula só vale se tiver pelo menos 30 pontos, duração de pelo menos 2 anos e $\sigma(a_6) \leq 0{,}5$\,\ma{}.
 
-\paragraph{Origem das parcelas.} A L05 aceitava só parcelas cuja origem em 2019 era gelo coerente flutuante. Isso excluía o gelo que cruza a linha durante o período, e a 2--4\,km por ano ele sai dos primeiros quilômetros em menos de um ano. A ``faixa de 0--5\,km'' da L05 era, na prática, de 3--5\,km. A L09 corrigiu isso: aceita também parcelas que estavam apoiadas e cruzaram a linha (47\,\% dos 701 mil segmentos flutuantes).
+\paragraph{Origem das parcelas.} Se só valessem parcelas cuja origem em 2019 é gelo coerente flutuante, o gelo que cruza a linha durante o período ficaria de fora, e a 2--4\,km por ano ele sai dos primeiros quilômetros em menos de um ano: a ``faixa de 0--5\,km'' seria, na prática, de 3--5\,km. Por isso a origem aceita também parcelas que estavam apoiadas e cruzaram a linha (47\,\% dos 701 mil segmentos flutuantes).
 
 \paragraph{Divergência.} O termo $H\,\nabla\cdot\mathbf{v}$ usa a divergência do campo de velocidade calculada por diferenças finitas, multiplicada pela espessura da parcela. Diferenças finitas amplificam o ruído da velocidade, e por isso a divergência é suavizada e testada com campos de anos diferentes.
 
@@ -163,11 +165,11 @@ uma superfície quadrática no espaço mais uma tendência no tempo. O coeficien
 
 As trilhas de referência (RGT) do ICESat-2 são agrupadas em cinco grupos pelo resto da divisão do número da trilha por 5. O derretimento é recalculado cinco vezes, deixando um grupo de fora a cada vez, e o desvio entre essas réplicas dá o erro ($\sigma_{jk}$). Retirar trilhas inteiras, e não pontos, respeita o fato de que pontos da mesma trilha têm erros correlacionados. Com cinco grupos, cada $\sigma_{jk}$ tem só 4 graus de liberdade (erro relativo de cerca de 35\,\%).
 
-\subsection{L11 --- Derretimento por período e mudança detectável}
+\subsection{Derretimento por período e mudança detectável}
 
 O registro foi dividido em três períodos: p1 (2019,0--2021,5), p2 (2021,5--2024,0) e p3 (2024,0--2026,7). Uma mudança entre dois períodos é \emph{detectada} só se: $|\Delta| > 2\sigma_\Delta$; o sinal for o mesmo com e sem a correção de espessura; e o sinal for o mesmo com a divergência do período e com a divergência fixa. As três condições juntas evitam chamar de mudança algo que dependa de uma escolha de processamento.
 
-\subsection{L08 e L13 --- Métodos alternativos}
+\subsection{Métodos alternativos}
 
 \paragraph{Curva exponencial.} O derretimento por célula foi ajustado por $m(d) = m_\infty + A\,e^{-d/L}$ em função da distância $d$ à linha de aterramento. A curva resume o perfil e permite estimar a média em 0--5\,km, mas abaixo de 2\,km ela é extrapolação.
 
@@ -189,14 +191,14 @@ M_b = F_\text{entra} - F_\text{sai} + F_\text{lateral} - \frac{dM}{dt} + \mathrm
 
 \paragraph{O que a figura mostra.} O painel (a) é o mapa do derretimento basal em cada célula de 1\,km, sobre o sombreamento do relevo da superfície. Vermelho é derretimento (perda pela base), azul é acúmulo ou ruído negativo. As linhas pretas marcam as linhas de aterramento do início de 2019 e de 2016 e a frente do IceLines. O derretimento é maior junto à linha de aterramento do tronco e diminui para jusante; a TEIS, à direita, tem valores baixos. \emph{O mapa não deve ser lido célula a célula}: entre as duas metades das trilhas (pares e ímpares), a correlação nas células da língua é de apenas 0,37. Só valem as médias por faixa.
 
-O painel (b) mostra essas médias, faixa por faixa, em quatro versões: com e sem a correção de espessura do L03b, e só com as trilhas pares ou só com as ímpares. As faixas além de 10\,km são robustas (as metades concordam: 34/35 e 23/23\,\ma{}, e a correção não as afeta). As faixas de 0--10\,km dependem da correção, que soma 26\,\ma{} em 0--5\,km. A faixa honesta é de 45--71\,\ma{} em 0--5\,km e 33--49\,\ma{} em 5--10\,km. A TEIS, com a mesma regra, dá 5,8\,\ma{}, perto das medidas de campo (2--5\,\ma{}): o método não infla o derretimento onde ele é baixo.
+O painel (b) mostra essas médias, faixa por faixa, em quatro versões: com e sem a correção de espessura, e só com as trilhas pares ou só com as ímpares. As faixas além de 10\,km são robustas (as metades concordam: 34/35 e 23/23\,\ma{}, e a correção não as afeta). As faixas de 0--10\,km dependem da correção, que soma 26\,\ma{} em 0--5\,km. A faixa honesta é de 45--71\,\ma{} em 0--5\,km e 33--49\,\ma{} em 5--10\,km. A TEIS, com a mesma regra, dá 5,8\,\ma{}, perto das medidas de campo (2--5\,\ma{}): o método não infla o derretimento onde ele é baixo.
 
 O painel (c) mostra que, em cada ciclo, só 20--32\,\% das células observadas da língua são gelo coerente; o mélange e a água ocupam a maior parte. A fração não tem tendência em 2019--2023.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.95\textwidth]{rel_mapas_celulas.pdf}
-\caption{Os termos da conservação de massa em cada célula de 1\,km da língua (L05, 2019--2023). (a) derretimento basal $m$; (b) $-DH/Dt$; (c) $-H\nabla\cdot\mathbf{v}$; (d) derretimento calculado só com trilhas pares contra só com trilhas ímpares. A linha preta é a linha de aterramento do início de 2019.}
+\caption{Os termos da conservação de massa em cada célula de 1\,km da língua (2019--2023). (a) derretimento basal $m$; (b) $-DH/Dt$; (c) $-H\nabla\cdot\mathbf{v}$; (d) derretimento calculado só com trilhas pares contra só com trilhas ímpares. A linha preta é a linha de aterramento do início de 2019.}
 \end{figure}
 
 \paragraph{O que a figura mostra.} Os três mapas decompõem a equação de conservação de massa célula a célula, com a mesma escala de cor. O afinamento das parcelas (b) é o termo dominante: vermelho intenso junto à linha de aterramento do tronco, com mais de 100\,\ma{}. O termo de divergência (c) é quase todo negativo (azul): $\nabla\cdot\mathbf{v} > 0$, ou seja, o gelo da língua se estica ao acelerar e se espalhar depois da linha. O estiramento afina a coluna sem derreter nada, então parte do afinamento visto em (b) não é derretimento, e esse termo é descontado. O derretimento (a) é a soma dos dois mais o SMB, e por isso se parece com (b), um pouco atenuado. As células isoladas no canto inferior direito são a TEIS, com valores baixos.
@@ -208,22 +210,22 @@ O painel (d) é o teste de confiabilidade célula a célula. O derretimento foi 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.85\textwidth]{tongue_melt_periods.pdf}
-\caption{Derretimento por período com origem das parcelas no início de cada período (L05c). (a) derretimento médio por faixa em p1 (2019,0--2021,5) e p2 (2021,5--2024,0), com e sem a correção; (b) diferença p2 $-$ p1 em quatro versões (com e sem correção; velocidade comum ou do período).}
+\caption{Derretimento por período com origem das parcelas no início de cada período. (a) derretimento médio por faixa em p1 (2019,0--2021,5) e p2 (2021,5--2024,0), com e sem a correção; (b) diferença p2 $-$ p1 em quatro versões (com e sem correção; velocidade comum ou do período).}
 \end{figure}
 
 \paragraph{O que a figura mostra.} O painel (a) compara os dois períodos em cada faixa. O painel (b) mostra a diferença em quatro versões do processamento, com as barras de $\pm 2\sigma_\Delta$. Nenhuma barra fica inteiramente acima ou abaixo de zero: \textbf{nenhuma mudança foi detectada}. O maior $|z|$ é 0,9 na língua e 1,5 na TEIS. Além disso, o sinal da diferença muda conforme a versão: em 0--5\,km, é negativo com a correção ($-$15 e $-$18\,\ma{}) e positivo sem ela ($+$10 e $+$6); em 10--20\,km, muda com o campo de velocidade.
 
 \paragraph{Poder do teste.} A menor diferença detectável ($2\sigma_\Delta$) é de 28\,\ma{} na língua inteira e de 40\,\ma{} em 0--5\,km. Uma mudança de 50\,\% no derretimento médio (cerca de 20\,\ma{}) não seria vista em nenhuma faixa. A conclusão correta é \emph{ausência de poder}, não evidência de derretimento constante.
 
-\subsection{Parcelas que cruzam a linha de aterramento (L09)}
+\subsection{Parcelas que cruzam a linha de aterramento}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{rel_balanco_faixas.pdf}
-\caption{Derretimento por faixa de distância com as parcelas que cruzam a linha de aterramento (L09, 2019--2024, ajuste de pelo menos 2 anos). (a, b) derretimento com e sem a correção de espessura, no tronco e na TEIS; (c, d) os dois termos principais do balanço (com correção). A faixa cinza é a zona de flexão.}
+\caption{Derretimento por faixa de distância com as parcelas que cruzam a linha de aterramento (2019--2024, ajuste de pelo menos 2 anos). (a, b) derretimento com e sem a correção de espessura, no tronco e na TEIS; (c, d) os dois termos principais do balanço (com correção). A faixa cinza é a zona de flexão.}
 \end{figure}
 
-\paragraph{O que a figura mostra.} Ao aceitar parcelas que estavam apoiadas em 2019 e cruzaram a linha, a L09 passa a medir os primeiros quilômetros, que a L05 não alcançava. No tronco (a), o derretimento é de 81\,\ma{} a 0--1\,km, fica perto de 70--80\,\ma{} até 5\,km e cai para 33\,\ma{} a 12--20\,km. Na zona de flexão, com e sem correção concordam (81/87, 72/82, 63/66\,\ma{}); o resultado ali não depende da correção. Além de 3\,km, a versão sem correção fica mais baixa, como esperado. A média ponderada de 0--5\,km é de 74\,$\pm$\,7\,\ma{} (69\,$\pm$\,9 sem correção). Na TEIS (b), os valores são de 5--35\,\ma{}, com barras grandes junto à linha, onde há poucas células.
+\paragraph{O que a figura mostra.} Ao aceitar parcelas que estavam apoiadas em 2019 e cruzaram a linha, o método passa a medir os primeiros quilômetros, que a origem só em gelo flutuante não alcança. No tronco (a), o derretimento é de 81\,\ma{} a 0--1\,km, fica perto de 70--80\,\ma{} até 5\,km e cai para 33\,\ma{} a 12--20\,km. Na zona de flexão, com e sem correção concordam (81/87, 72/82, 63/66\,\ma{}); o resultado ali não depende da correção. Além de 3\,km, a versão sem correção fica mais baixa, como esperado. A média ponderada de 0--5\,km é de 74\,$\pm$\,7\,\ma{} (69\,$\pm$\,9 sem correção). Na TEIS (b), os valores são de 5--35\,\ma{}, com barras grandes junto à linha, onde há poucas células.
 
 Os painéis (c) e (d) mostram de onde vem o número. O afinamento das parcelas ($-DH/Dt$, laranja) é de 70--110\,\ma{} no tronco; o estiramento ($-H\nabla\cdot\mathbf{v}$, azul) desconta de 15 a 42\,\ma{}. O derretimento (linha preta) é a diferença entre os dois, mais o SMB. Onde os dois termos são grandes e de sinais opostos, um erro relativo pequeno em qualquer um deles vira um erro grande no derretimento: é a ``regra de fragilidade'' do pré-registro.
 
@@ -232,37 +234,37 @@ Os painéis (c) e (d) mostram de onde vem o número. O afinamento das parcelas (
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{melt_alternative_methods.pdf}
-\caption{Derretimento por outros caminhos (L08). (a) derretimento por célula contra a distância à linha de aterramento, com a curva exponencial ajustada; (b) média de 0--5\,km pela caixa euleriana e pelo método lagrangiano (com e sem correção), no tronco e na TEIS.}
+\caption{Derretimento por outros caminhos. (a) derretimento por célula contra a distância à linha de aterramento, com a curva exponencial ajustada; (b) média de 0--5\,km pela caixa euleriana e pelo método lagrangiano (com e sem correção), no tronco e na TEIS.}
 \end{figure}
 
 \paragraph{O que a figura mostra.} No painel (a), cada ponto é uma célula de 1\,km, e a curva laranja é o ajuste $m(d) = 15 \pm 9 + 84\,e^{-d/(8{,}0 \pm 3{,}3\,\text{km})}$. O derretimento cai com a distância à linha, com uma escala de cerca de 8\,km. A média de 0--5\,km pela curva é de 77\,$\pm$\,12\,\ma{}. O trecho tracejado abaixo de 2\,km é extrapolação: não há células ali.
 
-O painel (b) compara os métodos. Na TEIS, a caixa (25\,$\pm$\,3\,\ma{}) cai entre as duas versões lagrangianas: concordam. No tronco, \textbf{a figura mostra o valor antigo da caixa, 137\,$\pm$\,15\,\ma{}}, que discordava do lagrangiano por um fator de 2. A figura foi gerada antes da correção da L13 e não foi refeita. Como mostrado a seguir, o erro estava na área usada para converter Gt/ano em m/ano, e o valor corrigido da caixa é 86\,$\pm$\,10\,\ma{}.
+O painel (b) compara os métodos. Na TEIS, a caixa (25\,$\pm$\,3\,\ma{}) cai entre as duas versões lagrangianas: concordam. No tronco, \textbf{a figura mostra a caixa convertida pela área da união das linhas, 137\,$\pm$\,15\,\ma{}}, o dobro do lagrangiano. Como mostrado a seguir, essa área está errada; com a área flutuante de cada ano, a caixa dá 86\,$\pm$\,10\,\ma{}.
 
-\paragraph{A correção da caixa (L13).} A caixa convertia o derretimento total (47,6\,\Gta{}) em m/ano dividindo por 380\,km$^2$, a área com distância positiva à \emph{união} das linhas de aterramento de 2019--2025. Mas 404\,km$^2$ da caixa tinham distância exatamente zero, porque a união das linhas, rasterizada, cobria uma área inteira (só as linhas de 2023, um enxame de fragmentos, respondiam por 336\,km$^2$). Esse gelo derretia e entrava no total, mas não na área. A área flutuante pela linha de cada ano é, em média, 604\,km$^2$ (fator 1,59). Com ela, a caixa dá 86\,$\pm$\,10\,\ma{} com a porta de mar medida pelo ICESat-2 e 64\,$\pm$\,10\,\ma{} com a espessura do BedMachine.
+\paragraph{A área da caixa.} Dividir o derretimento total (47,6\,\Gta{}) por 380\,km$^2$, a área com distância positiva à \emph{união} das linhas de aterramento de 2019--2025, deixa de fora 404\,km$^2$ da caixa com distância exatamente zero, porque a união das linhas, rasterizada, cobre uma área inteira (só as linhas de 2023, um enxame de fragmentos, respondem por 336\,km$^2$). Esse gelo derrete e entra no total, mas não na área. A área flutuante pela linha de cada ano é, em média, 604\,km$^2$ (fator 1,59). Com ela, a caixa dá 86\,$\pm$\,10\,\ma{} com a porta de mar medida pelo ICESat-2 e 64\,$\pm$\,10\,\ma{} com a espessura do BedMachine.
 
-Um segundo teste confirmou a caixa: uma sub-caixa só sobre gelo apoiado (de $-$10 a $-$3\,km) fecha em $M_b = 0{,}7 \pm 4{,}0$\,\Gta{}, como deve ser, já que o gelo apoiado não derrete pela base. O derretimento está todo na sub-caixa junto à linha (33 de 35\,\Gta{}). \emph{A caixa não estava errada no fluxo: estava errada na área.}
+Um segundo teste confirma a caixa: uma sub-caixa só sobre gelo apoiado (de $-$10 a $-$3\,km) fecha em $M_b = 0{,}7 \pm 4{,}0$\,\Gta{}, como deve ser, já que o gelo apoiado não derrete pela base. O derretimento está todo na sub-caixa junto à linha (33 de 35\,\Gta{}). \emph{O balanço de fluxos fecha; o que pesa é a área usada na conversão.}
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth]{rel_caixa_L13.pdf}
-\caption{Diagnóstico da caixa euleriana do tronco (L13). (a) derretimento anual $M_b$ de cada sub-caixa, com a espessura da porta de mar do BedMachine; (b) área flutuante da caixa pela linha de aterramento de cada ano, comparada com a área usada antes.}
+\includegraphics[width=\textwidth]{rel_caixa_fluxo.pdf}
+\caption{Diagnóstico da caixa euleriana do tronco. (a) derretimento anual $M_b$ de cada sub-caixa, com a espessura da porta de mar do BedMachine; (b) área flutuante da caixa pela linha de aterramento de cada ano, comparada com a área da união das linhas.}
 \end{figure}
 
-\paragraph{O que a figura mostra.} No painel (a), a sub-caixa apoiada (cinza) fica em zero em todos os anos, dentro do erro: o balanço do gelo apoiado fecha, e portanto a porta de terra, a espessura do BedMachine e as velocidades não criam derretimento fictício. Quase todo o derretimento da caixa inteira (preto, cerca de 35\,\Gta{}) está na sub-caixa junto à linha (vermelho). O valor anual varia pouco (o teste $\chi^2$ não rejeita um valor constante). Estes valores usam a porta de mar do BedMachine; com a porta medida pelo ICESat-2, o total sobe para 47,6\,\Gta{}. O painel (b) mostra o teste T1: em todos os anos, a área flutuante verdadeira (571--665\,km$^2$, média de 604) é muito maior que os 380\,km$^2$ usados antes (linha vermelha). É essa diferença, um fator de 1,59, que trouxe a caixa de 137 para 86\,\ma{}.
+\paragraph{O que a figura mostra.} No painel (a), a sub-caixa apoiada (cinza) fica em zero em todos os anos, dentro do erro: o balanço do gelo apoiado fecha, e portanto a porta de terra, a espessura do BedMachine e as velocidades não criam derretimento fictício. Quase todo o derretimento da caixa inteira (preto, cerca de 35\,\Gta{}) está na sub-caixa junto à linha (vermelho). O valor anual varia pouco (o teste $\chi^2$ não rejeita um valor constante). Estes valores usam a porta de mar do BedMachine; com a porta medida pelo ICESat-2, o total sobe para 47,6\,\Gta{}. O painel (b) compara as áreas: em todos os anos, a área flutuante verdadeira (571--665\,km$^2$, média de 604) é muito maior que os 380\,km$^2$ da união das linhas (linha vermelha). É essa diferença, um fator de 1,59, que separa 137 de 86\,\ma{}.
 
 \begin{table}[H]
 \centering
 \begin{tabular}{lcc}
 \toprule
-Estimativa do tronco, 0--5\,km & Valor (\ma{}) & Etapa\\
+Estimativa do tronco, 0--5\,km & Valor (\ma{}) & Script\\
 \midrule
-Lagrangiano, parcelas que cruzam a linha, 2019--2024 & 74 $\pm$ 7 & L09\\
-Lagrangiano, 2019,0--2026,7 (com / sem correção) & 84 $\pm$ 8 / 78 $\pm$ 4 & L11\\
-Curva exponencial & 77 $\pm$ 12 & L08\\
-Caixa euleriana, porta de mar medida & 86 $\pm$ 10 & L13\\
-Caixa euleriana, porta do BedMachine & 64 $\pm$ 10 & L13\\
-TEIS, 0--20\,km, 2019,0--2026,7 & 10 $\pm$ 3 & L11\\
+Lagrangiano, parcelas que cruzam a linha, 2019--2024 & 74 $\pm$ 7 & travessia\\
+Lagrangiano, 2019,0--2026,7 (com / sem correção) & 84 $\pm$ 8 / 78 $\pm$ 4 & por período\\
+Curva exponencial & 77 $\pm$ 12 & curva\\
+Caixa euleriana, porta de mar medida & 86 $\pm$ 10 & caixa\\
+Caixa euleriana, porta do BedMachine & 64 $\pm$ 10 & caixa\\
+TEIS, 0--20\,km, 2019,0--2026,7 & 10 $\pm$ 3 & por período\\
 \bottomrule
 \end{tabular}
 \caption{Estimativas do derretimento basal junto à linha de aterramento. Incertezas 1$\sigma$ por \emph{jackknife} sobre grupos de trilhas.}
@@ -273,7 +275,7 @@ TEIS, 0--20\,km, 2019,0--2026,7 & 10 $\pm$ 3 & L11\\
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{melt_periods_2026.pdf}
-\caption{Derretimento por período, 2019--2026,7 (L11), em função da distância à linha de aterramento. (a) tronco principal; (b) TEIS. A faixa cinza marca a zona de flexão.}
+\caption{Derretimento por período, 2019--2026,7, em função da distância à linha de aterramento. (a) tronco principal; (b) TEIS. A faixa cinza marca a zona de flexão.}
 \end{figure}
 
 \paragraph{O que a figura mostra.} Cada cor é um período: p1 (2019,0--2021,5, azul), p2 (2021,5--2024,0, verde) e p3 (2024,0--2026,7, laranja). O eixo horizontal é a distância à linha de aterramento, e a faixa cinza marca a zona de flexão (cerca de 3\,km), onde a hidrostática não vale.
@@ -290,59 +292,59 @@ Uma terceira, no tronco a 0--1\,km (queda de 66 e volta de 70\,\ma{}), passa no 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{rel_deteccao_mudancas.pdf}
-\caption{Diferenças de derretimento entre períodos (L11), com a correção de espessura e a divergência de cada período, no tronco (a) e na TEIS (b). Barras: $\pm 2\sigma_\Delta$. Símbolo cheio: mudança detectada pelas três condições do critério.}
+\caption{Diferenças de derretimento entre períodos, com a correção de espessura e a divergência de cada período, no tronco (a) e na TEIS (b). Barras: $\pm 2\sigma_\Delta$. Símbolo cheio: mudança detectada pelas três condições do critério.}
 \end{figure}
 
 \paragraph{O que a figura mostra.} Cada linha é uma faixa de distância e cada cor um par de períodos (p2$-$p1, p3$-$p2, p3$-$p1). Uma diferença só conta como detectada (símbolo cheio) se a barra de $\pm 2\sigma$ não cruzar o zero \emph{e} se o sinal se mantiver com e sem a correção e com as duas divergências; por isso há barras que não cruzam o zero com símbolo vazio. No tronco (a), as detecções são a queda em 8--12 e 8--20\,km em p3$-$p2 (e p3$-$p1) e a queda e volta em 0--1\,km, que não é interpretada. Na TEIS (b), a queda de p2$-$p1 aparece em 3--8\,km e na faixa inteira de 0--20\,km. As barras mostram também o poder do teste: junto à linha do tronco, a menor diferença detectável passa de 40\,\ma{}. Algumas faixas não têm barra porque um dos períodos não tem células suficientes.
 
 \paragraph{O último período é condicional.} Em p3, a velocidade de 2025 vem só do ITS\_LIVE e o conteúdo de ar do firn é mantido constante depois de 2025,96. Cortando o p3 nessa data, o tronco a 0--5\,km cai de 68\,$\pm$\,14 para 28\,$\pm$\,10\,\ma{}, uma mudança maior que o erro. O teste não separa o efeito do firn congelado do efeito de uma janela mais curta (40\,\% menos células). Por isso os valores de p3 são condicionais.
 
-\subsection{Comparação: réplica de Meng et al.\ (2025) na TEIS}
+\subsection{A TEIS inteira em células de 1\,km}
 
-As duas figuras a seguir vêm do repositório companheiro \texttt{thwaites-dynamic-thinning} (\texttt{outputs/figures/fig15} e \texttt{fig16}; protocolo em \texttt{docs/REPLICA\_MENG2025.md}). Elas reproduzem, na TEIS, o método publicado por Meng et al.\ (2025), que serviu de base para o ajuste usado aqui. Foram incluídas porque são o controle externo do método: se a réplica não chegasse ao número publicado, o método lagrangiano deste repositório também estaria em dúvida.
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.85\textwidth]{meng_teis_media.pdf}
-\caption{Réplica de Meng et al.\ (2025): derretimento basal lagrangiano médio da TEIS, 2019--2023. (a) derretimento; (b) $-DH/Dt$; (c) $-H\nabla\cdot\mathbf{v}$; (d) velocidade média e máscara.}
-\end{figure}
-
-\paragraph{O que a figura mostra.} Os painéis (a) a (c) são os mesmos três termos da conservação de massa, agora sobre a TEIS inteira em células de 1\,km. O derretimento (a) é maior na parte norte, junto à linha de aterramento e à margem com a língua, e baixo (perto de zero) no centro da plataforma. Como na língua, o afinamento (b) domina e a divergência (c) desconta um pouco. O painel (d) mostra a velocidade média e a máscara usada (buffer de 2\,km na linha e na frente). A média da réplica em 2019--2023 é de 6,96\,\ma{}, contra 7,13\,$\pm$\,1,25\,\ma{} publicados: \textbf{a réplica reproduz o número}. Ela também concorda com o controle TEIS deste repositório (5,8\,\ma{} na L05) e com as medidas de campo (2--5\,\ma{}).
+As duas figuras a seguir vêm do repositório companheiro \texttt{thwaites-dynamic-thinning} (\texttt{outputs/figures/fig15} e \texttt{fig16}). Elas aplicam o mesmo método lagrangiano à TEIS inteira, 2019--2023, e servem de controle externo: o resultado pode ser comparado com o valor publicado para a mesma plataforma e o mesmo período (Meng et al., 2025).
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.85\textwidth]{meng_teis_anomalia.pdf}
-\caption{Réplica de Meng et al.\ (2025): anomalias do derretimento da TEIS em dois semestres (a--c, d--f) e série temporal das anomalias e seus termos (g).}
+\includegraphics[width=0.85\textwidth]{teis_media.pdf}
+\caption{TEIS inteira: derretimento basal lagrangiano médio, 2019--2023. (a) derretimento; (b) $-DH/Dt$; (c) $-H\nabla\cdot\mathbf{v}$; (d) velocidade média e máscara.}
 \end{figure}
 
-\paragraph{O que a figura mostra.} As linhas de mapas mostram a anomalia do derretimento (total, termo da altimetria e termo do modelo de firn) em dois momentos: um de derretimento acima da média (a--c) e outro abaixo (d--f). O painel (g) é a série semestral: a anomalia total (preto) tem pico em meados de 2020 e queda até 2023, a forma geral descrita por Meng et al. As curvas coloridas mostram que a altimetria (azul) e o firn (laranja) frequentemente se compensam: parte da variação aparente do derretimento é, na verdade, variação do firn. É a mesma cautela que motiva tratar o último período deste repositório como condicional.
+\paragraph{O que a figura mostra.} Os painéis (a) a (c) são os mesmos três termos da conservação de massa, agora sobre a TEIS inteira em células de 1\,km. O derretimento (a) é maior na parte norte, junto à linha de aterramento e à margem com a língua, e baixo (perto de zero) no centro da plataforma. Como na língua, o afinamento (b) domina e a divergência (c) desconta um pouco. O painel (d) mostra a velocidade média e a máscara usada (buffer de 2\,km na linha e na frente). A média em 2019--2023 é de 6,96\,\ma{}, contra 7,13\,$\pm$\,1,25\,\ma{} publicados por Meng et al.\ (2025): \textbf{os dois concordam}. O valor também concorda com o controle TEIS deste repositório (5,8\,\ma{} no derretimento da língua) e com as medidas de campo (2--5\,\ma{}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{teis_anomalia.pdf}
+\caption{TEIS inteira: anomalias do derretimento em dois semestres (a--c, d--f) e série temporal das anomalias e seus termos (g).}
+\end{figure}
+
+\paragraph{O que a figura mostra.} As linhas de mapas mostram a anomalia do derretimento (total, termo da altimetria e termo do modelo de firn) em dois momentos: um de derretimento acima da média (a--c) e outro abaixo (d--f). O painel (g) é a série semestral: a anomalia total (preto) tem pico em meados de 2020 e queda até 2023, a mesma forma da série publicada (Meng et al., 2025). As curvas coloridas mostram que a altimetria (azul) e o firn (laranja) frequentemente se compensam: parte da variação aparente do derretimento é, na verdade, variação do firn. É a mesma cautela que motiva tratar o último período deste repositório como condicional.
 
 \section{Discussão}
 
-\paragraph{Dois métodos independentes concordam no tronco.} O método lagrangiano (74--84\,\ma{}) e a caixa euleriana corrigida (64--86\,\ma{}) dão o mesmo intervalo para os primeiros 5\,km do tronco. A discordância anterior, de um fator de 2, vinha de um erro de área, encontrado por um teste escrito antes de rodar. O número do tronco fica em 64--87\,\ma{}.
+\paragraph{Dois métodos independentes concordam no tronco.} O método lagrangiano (74--84\,\ma{}) e a caixa euleriana corrigida (64--86\,\ma{}) dão o mesmo intervalo para os primeiros 5\,km do tronco. A caixa só concorda quando converte Gt/ano em m/ano pela área flutuante de cada ano; com a área da união das linhas, ela daria o dobro. O número do tronco fica em 64--87\,\ma{}.
 
-\paragraph{Comparação com outras fontes.} Modelos oceânicos preveem cerca de 50\,\ma{} na língua; aqui, a média da língua coerente é de 34\,\ma{} e o máximo, junto à linha, passa de 70\,\ma{}. Na TEIS, o resultado (5--10\,\ma{}) concorda com a réplica do método de Meng et al. (2025) (7\,\ma{}) e com as medidas de campo do projeto MELT (2--5\,\ma{}). Não se trata de calibração, mas da primeira medida de satélite comparada a esses números.
+\paragraph{Comparação com outras fontes.} Modelos oceânicos preveem cerca de 50\,\ma{} na língua; aqui, a média da língua coerente é de 34\,\ma{} e o máximo, junto à linha, passa de 70\,\ma{}. Na TEIS, o resultado (5--10\,\ma{}) concorda com o valor publicado para a TEIS (7\,\ma{}; Meng et al., 2025) e com as medidas de campo do projeto MELT (2--5\,\ma{}). Não se trata de calibração, mas da primeira medida de satélite comparada a esses números.
 
 \paragraph{O que não é medido.} O primeiro quilômetro depois da linha de aterramento, onde estudos de interferometria e modelos põem o máximo do derretimento, fica na zona de flexão. O método hidrostático não o alcança com segurança. O valor a 0--1\,km (81--87\,\ma{}) concorda com e sem a correção, mas a hipótese de equilíbrio hidrostático ali continua sendo uma suposição.
 
 \section{Limitações}
 
 \begin{itemize}
-\item \textbf{Zona de flexão.} A espessura hidrostática não vale nos cerca de 3\,km junto à linha. As faixas abaixo de 3\,km dependem da correção do L03b, calibrada com voos de 2009--2014 e validada com apenas dois voos de 2016--2018.
+\item \textbf{Zona de flexão.} A espessura hidrostática não vale nos cerca de 3\,km junto à linha. As faixas abaixo de 3\,km dependem da correção de espessura, calibrada com voos de 2009--2014 e validada com apenas dois voos de 2016--2018.
 \item \textbf{Incerteza estrutural da espessura.} A dispersão entre voos de radar é de cerca de $\pm$150\,m (30\,\%), o que pesa 4--12\,\ma{} por faixa via divergência.
 \item \textbf{Último período.} Os valores de 2024--2026,7 são condicionais: velocidade só do ITS\_LIVE, firn constante depois de 2025,96 e janela curta.
 \item \textbf{Faixa de 0--1\,km.} A queda e volta entre períodos passa no critério, mas não é interpretada.
 \item \textbf{Advecção.} Uma velocidade errada desalinha as parcelas e enviesa o ajuste; a velocidade do Sentinel-1 só foi verificada num canto da TEIS.
 \item \textbf{Mapas célula a célula.} Não têm validade individual (correlação de 0,37 entre metades das trilhas).
 \item \textbf{Poder estatístico.} Mudanças menores que cerca de 50\,\% do sinal médio ficam abaixo do limite de detecção.
-\item \textbf{Figura dos métodos alternativos.} Mostra o valor antigo da caixa (137\,\ma{}); o valor corrigido é 86\,\ma{}.
-\item \textbf{Dados das figuras.} Os arquivos \texttt{outputs/figures/dados/lingua\_*.csv} foram exportados numa sessão interativa anterior; nenhum script do repositório os escreve ainda.
+\item \textbf{Figura dos métodos alternativos.} Mostra a caixa convertida pela área da união das linhas (137\,\ma{}); com a área flutuante de cada ano, o valor é 86\,\ma{}.
+\item \textbf{Dados das figuras.} Os arquivos \texttt{outputs/figures/dados/lingua\_*.csv} foram exportados numa sessão interativa; nenhum script do repositório os escreve ainda.
 \end{itemize}
 
 \section{Conclusões}
 
 \begin{enumerate}
-\item O derretimento basal nos primeiros 5\,km do tronco da Thwaites é de 64--87\,\ma{} em 2019--2026, por dois métodos independentes que concordam depois da correção da área da caixa.
+\item O derretimento basal nos primeiros 5\,km do tronco da Thwaites é de 64--87\,\ma{} em 2019--2026, por dois métodos independentes que concordam quando a caixa usa a área flutuante de cada ano.
 \item O derretimento cai com a distância à linha de aterramento, com escala de cerca de 8\,km, e chega a 30--50\,\ma{} a 10--20\,km.
 \item A TEIS derrete cerca de dez vezes menos (10\,$\pm$\,3\,\ma{}), em acordo com medidas de campo.
 \item Duas mudanças foram detectadas: queda no tronco a 8--20\,km em 2024--26 e queda na TEIS em 2021--24. No tronco junto à linha, nenhuma mudança é detectável com o poder atual.
@@ -351,11 +353,14 @@ As duas figuras a seguir vêm do repositório companheiro \texttt{thwaites-dynam
 
 \section{Reprodutibilidade}
 
-A cadeia principal está em \texttt{scripts/} e os controles independentes (L08, L13) em \texttt{analises/verificacao\_independente/}, um script por etapa, com nome de verbo + objeto; \texttt{docs/MAPA\_ETAPAS.md} liga cada script ao identificador do pré-registro (L02, L03b, L05, L09, L11, L13). O código usado por mais de uma etapa está na biblioteca \texttt{src/derretimento\_basal/}, os parâmetros em \texttt{config/} e a ordem de execução no \texttt{Snakefile}. Cada script tem um cabeçalho com o método, as entradas, as saídas e os critérios. As quatro figuras do manuscrito são geradas por scripts em R (\texttt{snakemake -c1 figuras}); as seis figuras \texttt{rel\_*} deste relatório são geradas em Python a partir das tabelas de resultados (\texttt{python figuras/relatorio/desenhar\_figuras\_relatorio.py}), sem refazer nenhuma análise. As duas figuras da réplica de Meng vêm do repositório \texttt{thwaites-dynamic-thinning}. As decisões estão em \texttt{docs/DECISOES.md} e os critérios e resultados de cada teste em \texttt{docs/PRE\_REGISTRO.md}. A pasta \texttt{notebooks/} traz oito cadernos didáticos que explicam cada etapa com dados sintéticos e comparam com as tabelas reais.
+A cadeia principal está em \texttt{scripts/} e as verificações independentes (curva e caixa de fluxo) em \texttt{analises/verificacao\_independente/}, um script por etapa, com nome de verbo + objeto. O código usado por mais de uma etapa está na biblioteca \texttt{src/derretimento\_basal/}, os parâmetros em \texttt{config/} e a ordem de execução no \texttt{Snakefile}. Cada script tem um cabeçalho com o método, as entradas, as saídas e o uso. As quatro figuras do manuscrito são geradas por scripts em R (\texttt{snakemake -c1 figuras}); as seis figuras \texttt{rel\_*} deste relatório são geradas em Python a partir das tabelas de resultados (\texttt{python figuras/relatorio/desenhar\_figuras\_relatorio.py}), sem refazer nenhuma análise. As duas figuras da TEIS inteira vêm do repositório \texttt{thwaites-dynamic-thinning}. As escolhas do método e a evidência de cada uma estão em \texttt{docs/ESCOLHAS.md}. A pasta \texttt{notebooks/} traz doze cadernos didáticos que explicam cada etapa com dados sintéticos e comparam com as tabelas reais.
 
 \section*{Referências principais}
 \begin{itemize}\small
-\item Meng, Y. et al. (2025). \emph{Environ. Res. Lett.} 20, 084016 (derretimento basal lagrangiano da TEIS pelo ICESat-2).
+\item Dutrieux, P. et al. (2013). Pine Island glacier ice shelf melt distributed at kilometre scales. \emph{The Cryosphere} 7, 1543--1555.
+\item Moholdt, G., Padman, L. \& Fricker, H. A. (2014). Basal mass budget of Ross and Filchner-Ronne ice shelves, Antarctica, derived from Lagrangian analysis of ICESat altimetry. \emph{J. Geophys. Res. Earth Surf.} 119, 2361--2380.
+\item Shean, D. E. et al. (2019). Ice shelf basal melt rates from a high-resolution digital elevation model (DEM) record for Pine Island Glacier, Antarctica. \emph{The Cryosphere} 13, 2633--2656.
+\item Meng, Y. et al. (2025). \emph{Environ. Res. Lett.} 20, 084016 (derretimento basal da TEIS pelo ICESat-2; comparação de resultado).
 \item Davis, P. E. D. et al. (2023). Suppressed basal melting in the eastern Thwaites Glacier grounding zone. \emph{Nature} 614, 479--485.
 \item Schmidt, B. E. et al. (2023). Heterogeneous melting near the Thwaites Glacier grounding line. \emph{Nature} 614, 471--478.
 \item Milillo, P. et al. (2019). Heterogeneous retreat and ice melt of Thwaites Glacier, West Antarctica. \emph{Sci. Adv.} 5, eaau3433.

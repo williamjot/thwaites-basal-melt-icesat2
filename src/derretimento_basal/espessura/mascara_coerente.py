@@ -1,12 +1,11 @@
-"""Classificação de gelo coerente ao longo da trilha e agregação em células (método de L02).
+"""Classificação de gelo coerente ao longo da trilha e agregação em células.
 
 Um segmento é espesso quando o bordo livre fb = h - geoide + 1,65 m é >= F; um trecho coerente é
 uma sequência de segmentos espessos com buracos <= GAP e comprimento >= L. As células de 1 km
 recebem a fração de segmentos coerentes por ciclo: coerente (>= 80 %), mélange/água (< 20 %),
 mista; sem dado abaixo de N_MIN segmentos.
 
-Antes em L02. L05 e L10 usavam só a configuração principal (F = 15 m, L = 3 km) trocando a lista
-global `L2.CONFIGS`; aqui ela é o argumento `configs` (o padrão é a principal).
+A lista de configurações é o argumento `configs` (o padrão é a principal, F = 15 m, L = 3 km).
 """
 from __future__ import annotations
 
@@ -18,7 +17,7 @@ from derretimento_basal.geometria.dominio import BOX, CEL
 
 GAP = 300.0                       # m, maior buraco dentro de um trecho coerente
 N_MIN = 20                        # segmentos mínimos por célula e ciclo
-PRINCIPAL = (15.0, 3000.0)        # (F, L) da configuração principal (pré-registro, L2)
+PRINCIPAL = (15.0, 3000.0)        # (F, L) da configuração principal
 
 
 def trechos(d: np.ndarray, esp: np.ndarray, L: float) -> np.ndarray:

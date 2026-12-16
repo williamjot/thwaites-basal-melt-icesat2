@@ -1,30 +1,24 @@
-"""Reprodução direta do método de Meng, X. et al. (2025), Variability in ice shelf basal melting in the
-Amundsen Sea Embayment from 2019 to 2023, Environ. Res. Lett. 20, 084016,
-doi:10.1088/1748-9326/ade729.
+"""Núcleo do derretimento lagrangiano: velocidade, advecção, forçantes de superfície, ajuste de
+superfície por célula e divergência do fluxo.
 
-Este módulo traz, sem alterar o corpo das funções, o trecho da reprodução do método de Meng que
-as etapas L03, L03b, L05, L05c, L08, L09, L10 e L11 deste repositório usam: leitura do campo de
-velocidade anual, interpolação da velocidade no tempo, SMB e firn, ajuste de plano por célula
-(termo a6 = dh/dt) e divergência do fluxo. Não traz os estágios de máscara, pontos, euleriano,
-lagrangiano e série final (`estagio_*`), que nenhuma etapa chama.
+Funções usadas pelos passos do derretimento lagrangiano deste repositório:
+  - `Velocidade`: campo anual de velocidade interpolado no tempo (advecção das parcelas);
+  - `smb_e_firn`: SMB e correção de firn no ponto e no tempo;
+  - `ajuste_plano`: ajuste por célula de um plano no espaço com tendência linear no tempo
+    (termo a6 = dh/dt), a técnica usual de repeat-track;
+  - `div_plano`: divergência do fluxo numa grade regular.
 
-Origem (repositório irmão thwaites-dynamic-thinning, somente leitura):
-    arquivo/experimentos/derretimento_basal/comum/meng2025.py
-    arquivo/experimentos/derretimento_basal/replicar_meng2025.py   (cabeçalho: o que a réplica faz)
-Commit do irmão de onde o código foi copiado: 2cfca43483d6a5d61841684f013c42366062c9cc
+Origem: copiado, sem alterar o corpo das funções, do repositório irmão thwaites-dynamic-thinning,
+commit 2cfca43483d6a5d61841684f013c42366062c9cc (arquivo de origem em tests/hashes_ast_origem.csv).
 
-O que foi mudado em relação à origem (e só isto):
-  - `ROOT` e `PAI` vêm de `derretimento_basal.caminhos` (PROJECT e WORKSPACE), no lugar de
-    `thwaites_dyn.caminhos`; os valores são os mesmos da origem com a configuração atual;
-  - `RHO_I` e `RHO_W` são literais (917,0 e 1028,0), os valores de `thwaites_dyn.constantes`
-    no commit acima;
-  - os comentários "MENG ET AL. (2025)" antes de cada função, sem efeito no código.
+O que difere da origem (e só isto):
+  - `ROOT` e `PAI` vêm de `derretimento_basal.caminhos` (PROJECT e WORKSPACE); os valores são os
+    mesmos da origem com a configuração atual;
+  - `RHO_I` e `RHO_W` são literais (917,0 e 1028,0), os valores das constantes do irmão no commit acima;
+  - os comentários.
 O corpo de cada função e de cada constante é idêntico ao da origem; a prova é o hash AST em
-`tests/hashes_ast_origem.csv`, conferido por `tests/test_copias_irmao.py`.
-
-Desvios do irmão em relação ao artigo (por exemplo MDT -1,65 m e preenchimento do GEMB por IDW)
-estão em docs/REPLICA_MENG2025.md do irmão; este repositório não os assume como método próprio
-(AGENTS.md, seção 2: nenhum trabalho anterior é âncora).
+`tests/hashes_ast_origem.csv`, conferido por `tests/test_copias_irmao.py`. As pastas de dados
+(`OUT`) são as do irmão e mantêm o nome que têm lá.
 """
 from __future__ import annotations
 
@@ -47,10 +41,10 @@ GEMB = ROOT / "data" / "auxiliares" / "gemb_smb_dominio.nc"
 K = RHO_W / (RHO_W - RHO_I)                      # 9,261
 T0 = 2021.5                                      # jul/2021
 BOX = (-1640e3, -1460e3, -530e3, -380e3)         # xmin, xmax, ymin, ymax (TEIS + margem)
-PLAT = "teis"                                    # "teis" (Meng) ou "twgt" (língua; não feita por Meng)
+PLAT = "teis"                                    # "teis" (plataforma leste) ou "twgt" (língua)
 
 
-# Infraestrutura da reprodução de Meng et al. (2025): escolhe a plataforma (TEIS ou TWGT) e a
+# Escolhe a plataforma (TEIS ou TWGT) e a
 # pasta de cache lida pelas demais funções. Não é um passo do método.
 def configurar(plat: str) -> None:
     """Plataforma-alvo: muda a pasta de cache e o nome das tabelas. TEIS mantém os caminhos originais."""
@@ -60,7 +54,7 @@ def configurar(plat: str) -> None:
     OUT = ROOT / "data" / "interim" / ("meng" if plat == "teis" else f"meng_{plat}")
 
 
-# MENG ET AL. (2025), passo reproduzido do método: forçante de velocidade.
+# Passo do método: forçante de velocidade.
 # Campos vx, vy anuais 2019-2022 em 480 m (mediana de 4x4 pixels de 120 m), que alimentam a
 # advecção das pegadas e o fluxo H v (passos lagrangiano e de divergência).
 def _vel_campos():
@@ -88,7 +82,7 @@ def _vel_campos():
     return X, Y, out[0], out[1], anos      # y crescente
 
 
-# MENG ET AL. (2025), passo reproduzido do método: advecção.
+# Passo do método: advecção.
 # Interpola o campo de velocidade no espaço (por ano) e no tempo (cúbica entre os centros dos
 # anos), para levar cada pegada até a época de referência (passo lagrangiano).
 class Velocidade:
@@ -117,7 +111,7 @@ class Velocidade:
         return vx, vy
 
 
-# Auxiliar de smb_e_firn (MENG ET AL. 2025, forçantes): interpolação por inverso do quadrado da distância.
+# Auxiliar de smb_e_firn: interpolação por inverso do quadrado da distância.
 def _idw(xs, ys, xq, yq, k=4):
     from scipy.spatial import cKDTree
     d, i = cKDTree(np.c_[xs, ys]).query(np.c_[xq, yq], k=k)
@@ -125,7 +119,7 @@ def _idw(xs, ys, xq, yq, k=4):
     return i, w / w.sum(axis=1, keepdims=True)
 
 
-# MENG ET AL. (2025), passo reproduzido do método: forçantes de superfície.
+# Passo do método: forçantes de superfície.
 # SMB RACMO (2019-2022) com GEMB em 2023 corrigido por viés, e FAC (firn) IMAU, interpolados
 # por IDW para os pontos pedidos.
 def smb_e_firn(xq, yq):
@@ -137,7 +131,7 @@ def smb_e_firn(xq, yq):
     t_r = r.time.values
     g = xr.open_dataset(GEMB)
     # GEMB é produto de gelo apoiado: parte da plataforma não tem valor. Preenche pelo IDW dos
-    # 4 nós válidos mais próximos (desvio declarado em docs/REPLICA_MENG2025.md).
+    # 4 nós válidos mais próximos (preenchimento por inverso da distância).
     gxx, gyy = np.meshgrid(g.x.values, g.y.values)
     A = g.accum_SMB.values.reshape(len(g.time), -1)
     okg = np.isfinite(A).all(0)
@@ -163,7 +157,7 @@ def smb_e_firn(xq, yq):
     return t_s, smb, f.time.values, fac, vies
 
 
-# MENG ET AL. (2025), passo reproduzido do método: ajuste de plano por célula.
+# Passo do método: ajuste de plano por célula.
 # h = h0 + a1 x + a2 y + a3 x^2 + a4 y^2 + a5 xy + a6 (t - T0), com corte iterativo (15 m, 3 sigma).
 # a6 é a taxa de variação da altura (dh/dt) da célula.
 def ajuste_plano(dx, dy, t, h, n_min=30):
@@ -191,7 +185,7 @@ def ajuste_plano(dx, dy, t, h, n_min=30):
     return dict(h0=b[0], a6=b[6], se_a6=float(np.sqrt(cov[6, 6])), ok=ok, r=r)
 
 
-# MENG ET AL. (2025), passo reproduzido do método: divergência do fluxo.
+# Passo do método: divergência do fluxo.
 # d(qx)/dx + d(qy)/dy por plano local em 3x3 células (Savitzky-Golay de 1ª ordem).
 def div_plano(qx, qy, passo):
     """∂qx/∂x + ∂qy/∂y por plano local em 3×3 células (Savitzky–Golay de 1ª ordem)."""

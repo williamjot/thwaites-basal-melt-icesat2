@@ -1,7 +1,7 @@
 # Copie para config/caminhos.yaml (não versionado) e aponte para as pastas de dados desta máquina.
 # As variáveis de ambiente LINGUA_DATA, PROJECT_DIR e WORKSPACE_DIR têm precedência sobre estes valores.
 
-# Dados desta cadeia: interim/ (L2_celulas, L6a_atl06, L10_segmentos, caches do derretimento)
+# Dados desta cadeia: interim/ (mascara_coerente_celulas, base_atl06, base_espessura_segmentos, caches do derretimento)
 lingua_data: /path/to/THWAITES-PROJECT/LINGUA/data
 
 # Projeto irmão (escala de bacia): data/atl06_plataforma (extratos ATL06), data/auxiliares (fronteiras

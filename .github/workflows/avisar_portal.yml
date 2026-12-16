@@ -1,7 +1,7 @@
 name: Avisar o portal de cadernos
 
 # O portal thwaites-notebooks lê daqui os cadernos, o código e o mapa das etapas a cada build
-# (decisão D57). Ele já se refaz uma vez por dia; este aviso só antecipa o build quando algo que
+# Ele já se refaz uma vez por dia; este aviso só antecipa o build quando algo que
 # ele lê muda. Precisa do segredo PORTAL_TOKEN (token com permissão de escrita em
 # williamjot/thwaites-notebooks, guardado em Settings > Secrets > Actions, nunca no git).
 # Sem o segredo, o passo é pulado e nada falha.
@@ -14,7 +14,6 @@ on:
       - "analises/**"
       - "figuras/**/*.py"
       - "src/**"
-      - "docs/MAPA_ETAPAS.md"
       - "Snakefile"
   workflow_dispatch:
 

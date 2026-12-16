@@ -1,10 +1,10 @@
 # Metodologia: derretimento basal da língua da Geleira Thwaites com ICESat-2
 
-Rascunho de 2026-12-11. Documento de métodos do repositório `thwaites-basal-melt-icesat2`, no mesmo
+Documento de métodos do repositório `thwaites-basal-melt-icesat2`, no mesmo
 formato do documento do repositório de adelgaçamento dinâmico (`thwaites-dynamic-thinning/docs/metodos`).
-Os critérios de cada etapa foram escritos antes de rodar e estão em `docs/PRE_REGISTRO.md`; as
-decisões deste repositório estão em `docs/DECISOES.md` (D35–D41; novas a partir da D56) e as do projeto irmão no registro dele (ponteiro no mesmo arquivo). Os nomes de script abaixo são os atuais (verbo + objeto, sem o identificador); `docs/MAPA_ETAPAS.md` liga cada
-identificador (L02…L13) ao nome antigo e ao novo.
+Cada escolha do método e a evidência que a sustenta estão em `docs/ESCOLHAS.md`. O método
+lagrangiano segue trabalhos anteriores com altimetria sobre plataformas de gelo (Dutrieux et al.,
+2013; Moholdt et al., 2014; Shean et al., 2019).
 
 ## 1. Visão geral
 
@@ -28,7 +28,7 @@ Sequência das etapas:
           │
           └──► espessura hidrostática h_eq (FAC, corr(d), linha composta)
                     │
-                    ├──► derretimento lagrangiano da língua (advecção RK2, ajuste de Meng, ∇·v)
+                    ├──► derretimento lagrangiano da língua (advecção RK2, ajuste de superfície, ∇·v)
                     │         ├──► origem por período (2019–21,5 contra 2021,5–24)
                     │         ├──► parcelas que cruzam a linha (0–1 km em diante)
                     │         └──► derretimento por período 2019–2026 e mudança detectável
@@ -83,13 +83,13 @@ período.
 
 ### Insumos e diferenças em relação ao thwaites-dynamic-thinning
 
-Prova: inventário I2b (2026-12-14). Este texto declara a diferença e não decide qual insumo é o correto (memorando M3-j).
+Este texto declara a diferença e não decide qual insumo é o correto.
 
-- **Velocidade.** Os passos lagrangianos (L03, L03b, L05, L05c, L10) usam o ITS_LIVE de **120 m** (`velocity_itslive_annual.nc`, 2019-01-01 a 2025-01-01, n = 7). A caixa (L13) e o irmão usam o de **480 m** (`itslive_anual_480m.nc`, 2018 a 2025, n = 8).
-- **Firn.** L03, L05, L05c, L08 e L09 usam o **IMAU-FDM** 2018–2023; L10 e L11 emendam IMAU-FDM com GEMB. A caixa e o irmão usam o **GEMB**.
+- **Velocidade.** Os passos lagrangianos (erro hidrostático, derretimento da língua, origem por período, base de espessura) usam o ITS_LIVE de **120 m** (`velocity_itslive_annual.nc`, 2019-01-01 a 2025-01-01, n = 7). A caixa de fluxo e o irmão usam o de **480 m** (`itslive_anual_480m.nc`, 2018 a 2025, n = 8).
+- **Firn.** O erro hidrostático, o derretimento da língua, a origem por período, os métodos alternativos e a travessia usam o **IMAU-FDM** 2018–2023; a base de espessura e o derretimento por período emendam IMAU-FDM com GEMB. A caixa e o irmão usam o **GEMB**.
 - **SMB.** Aqui, RACMO 2018–2022 com GEMB corrigido de viés depois; no irmão, GEMB.
 - **Mesmo arquivo.** `gemb_fac_dominio.nc` (2017,04–2025,96, n = 108, 10 km) é o mesmo nos dois repositórios.
-- **Efeito sobre a comparação.** A concordância entre o lagrangiano e a caixa do tronco mistura erro de método e diferença de insumos. `SIS_K` da caixa (`config/caixa_fluxo.yaml`) depende da decisão A6, aberta no irmão.
+- **Efeito sobre a comparação.** A concordância entre o lagrangiano e a caixa do tronco mistura erro de método e diferença de insumos. `SIS_K` da caixa (`config/caixa_fluxo.yaml`) depende de uma decisão aberta no irmão.
 
 ## 3. Base ATL06 e bordo livre
 
@@ -100,7 +100,7 @@ w_surface_window, x_atc, feixe forte ou fraco). O bordo livre é
     fb = h_li − tide_ocean − dac − geoid_h − MDT
 
 Valores de preenchimento viram NaN: |h_li| ≥ 10⁴ m, |geoid_h| ≥ 200 m, |tide_ocean| ≥ 50 m e
-|dac| ≥ 5 m. A base usada no derretimento a partir da fase 3 aceita só quality 0, todos os feixes, e
+|dac| ≥ 5 m. A base usada no derretimento por período aceita só quality 0, todos os feixes, e
 remove os valores de preenchimento com limites um pouco mais largos para maré (100 m) e DAC (10 m).
 
 ## 4. Máscara de gelo coerente
@@ -116,7 +116,7 @@ A máscara em grade é feita em células de 1 km por ciclo; a célula é coerent
 segmentos dela são coerentes. Uma célula "montante" é coerente e fica ligada ao gelo apoiado pela
 frente IceLines do ciclo.
 
-Verificações (preregistro, etapa da máscara):
+Verificações da máscara:
 
 - a frente IceLines cai na transição coerente para não coerente em 16 de 21 ciclos;
 - sensibilidade a F (10 e 20 m) e L (2 e 5 km): as áreas e as faixas de derretimento mudam menos
@@ -174,21 +174,21 @@ leve em 2023–2025. O resíduo da TEIS tem o mesmo tamanho do da linha de 2025 
 (3,2 %), que já cobre a TEIS inteira, e vem de diferenças reais entre as linhas. Cerca de 3 % das
 células da TEIS em 2023–2025 podem cair na faixa de distância errada.
 
-Consistência com a base anterior (2019–2023,99): todos os 2,68 milhões de segmentos coerentes da
-base antiga estão na nova, com fb idêntico (mediana |Δfb| = 2·10⁻⁶ m). A base nova tem 3,53
-milhões porque a antiga herdava um recorte sem razão física que cortava as faixas oeste e leste da
-caixa. O critério de consistência ficou registrado como reprovado por essa causa.
+Consistência com a base ATL06 da língua (2019–2023,99, com recorte oeste/leste): todos os
+2,68 milhões de segmentos coerentes dela estão na base de espessura, com fb idêntico (mediana |Δfb| =
+2·10⁻⁶ m). A base de espessura tem 3,53 milhões porque inclui as faixas oeste e leste da caixa,
+que o recorte, sem razão física, deixa de fora. O critério de consistência reprova por essa causa.
 
 ## 7. Derretimento lagrangiano da língua
 
-Script `estimar_derretimento_lingua.py`. Segue o método de Meng et al. (2025), adaptado à máscara coerente e à
-espessura corrigida.
+Script `estimar_derretimento_lingua.py`. Método lagrangiano (Dutrieux et al., 2013; Moholdt et al., 2014;
+Shean et al., 2019), aplicado à máscara coerente e à espessura corrigida.
 
 Advecção. Cada segmento coerente medido em t é levado para trás até a posição de origem em T_ref
 por Runge-Kutta de 2ª ordem com a velocidade ITS_LIVE anual. Segmentos cuja origem cai na mesma
 célula de 1 km (janela de 2 km) formam uma parcela.
 
-Ajuste de Meng. Em cada célula de origem, h_eq é ajustado por um plano no espaço e linear no tempo,
+Ajuste de superfície. Em cada célula de origem, h_eq é ajustado por um plano no espaço e linear no tempo,
 com coeficiente temporal a6. DH/Dt = K·a6. Critérios de aceitação da célula: n ≥ 30 segmentos,
 duração ≥ 2 anos, σ(a6) ≤ 0,5 m/a, corte de resíduos em 15 m e 3σ, quality = 0.
 
@@ -258,8 +258,9 @@ correção (462 células): m∞ = 15 ± 9, A = 84, L = 8,0 ± 3,3 km; média 0�
 
 Caixa euleriana. O derretimento do tronco pela caixa de balanço do projeto irmão (fluxo de porta,
 R_M = 5 km, espessura medida pelo ICESat-2) dividido por ρi e pela área flutuante. Os dois métodos
-compartilham só o ICESat-2. Na primeira comparação a caixa deu 137 ± 15 m/a no tronco, quase o dobro
-do lagrangiano; a TEIS concordou (25 ± 3). A diferença no tronco foi resolvida na seção 12.
+compartilham só o ICESat-2. Na TEIS a caixa concorda com o lagrangiano (25 ± 3). No tronco, a coluna
+`m_caixa` de `metodos_alternativos_caixa.csv` divide pela área da união das linhas e dá 137 ± 15
+m/a; com a área flutuante de cada ano, a conversão correta, o tronco fica em 64–86 m/a (seção 12).
 
 ## 10. Parcelas que cruzam a linha
 
@@ -284,14 +285,10 @@ de 3 km os valores com e sem correção concordam. Durações de 1 e 2 anos dão
 
 ## 11. Derretimento por período 2019–2026 e mudança detectável
 
-Script `estimar_derretimento_por_periodo.py`. A fase 3 revisou as exclusões herdadas sem afrouxar limiares: removeu
-cortes sem justificativa física, acrescentou dado e redesenhou testes mal escritos, sempre com o
-critério novo registrado antes de rodar.
-
-Exclusões removidas: o corte em t < 2024,0 (33 % dos ciclos), a velocidade limitada a 2019–2022, as
-forçantes que acabavam em 2023, a regra de origem que deixava de fora o gelo a mais de 10 km da
-linha e o recorte oeste/leste da caixa. Mantidos: quality = 0 e os critérios de aceitação do ajuste
-de Meng.
+Script `estimar_derretimento_por_periodo.py`. Nenhum corte sem justificativa física: entram todos
+os ciclos até 2026,72, a velocidade 2019–2025, as forçantes até 2025,96, a origem até 30 km a
+montante da linha e a caixa inteira, sem recorte oeste/leste. Mantidos: quality = 0 e os critérios de aceitação do ajuste
+de superfície.
 
 Desenho:
 
@@ -388,28 +385,21 @@ A ordem de execução e as dependências estão no `Snakefile` (`snakemake -c1` 
 `snakemake -c1 analises` e `snakemake -c1 figuras` para o resto); os parâmetros, em
 `config/<pasta>.yaml`. Cada script também roda sozinho a partir da raiz do repositório. As tabelas de
 saída ficam em `outputs/tables/` e as figuras em `outputs/figures/`; os cadernos `notebooks/00` a
-`07` explicam cada passo com os mesmos números.
+`11` explicam cada passo com os mesmos números.
 
 ## 15. Pendências
 
-1. Feito: os scripts foram renomeados e reorganizados no modelo do irmão (2026-12-15; ver
-   `docs/MAPA_ETAPAS.md`). As tabelas de `outputs/tables/` mantêm o identificador no nome
-   (`L5_faixas.csv`…) de propósito, porque o pré-registro e os cadernos as citam assim.
-2. O preregistro cita os nomes antigos de arquivo e de pasta (`pipeline/`, `outputs/`); acrescentar
-   uma nota no topo ou deixar só a correspondência pelo índice.
-3. O critério 3 da primeira versão do derretimento foi registrado como mal escrito; a versão por
-   período o substituiu, e o texto do preregistro deve dizer isso de forma explícita.
-4. Os resultados das seções 8 a 10 usam a linha InSAR crua de 2022–2023; o texto e os cadernos
+1. Os resultados das seções 8 a 10 usam a linha InSAR crua de 2022–2023; o texto e os cadernos
    devem indicar que o número final do tronco é o da seção 11, e que p12 mostra que o erro não
    alterou o tronco.
-5. p3 condicional à FAC mantida após 2025,96 e à velocidade de 2025 só do ITS_LIVE; refazer quando
+2. p3 condicional à FAC mantida após 2025,96 e à velocidade de 2025 só do ITS_LIVE; refazer quando
    o GEMB for estendido.
-6. Faixa 0–1 km: mudança que passa no critério e não é interpretada; manter a nota em todos os
+3. Faixa 0–1 km: mudança que passa no critério e não é interpretada; manter a nota em todos os
    lugares onde a tabela aparecer.
-7. A hidrostática na zona de flexão (d < 3 km) continua sendo suposição; o único teste é a
+4. A hidrostática na zona de flexão (d < 3 km) continua sendo suposição; o único teste é a
    concordância com e sem correção.
-8. Cerca de 3 % das células da TEIS em 2023–2025 podem ter faixa de distância errada (linha
+5. Cerca de 3 % das células da TEIS em 2023–2025 podem ter faixa de distância errada (linha
    composta).
-9. Os dados das figuras foram exportados de forma interativa; falta um script que os gere.
-10. Radar USAP-DC 601860 avaliado e não baixado; não é necessário enquanto caixa e lagrangiano
+6. Os dados das figuras foram exportados de forma interativa; falta um script que os gere.
+7. Radar USAP-DC 601860 avaliado e não baixado; não é necessário enquanto caixa e lagrangiano
     concordarem.

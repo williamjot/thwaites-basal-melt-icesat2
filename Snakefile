@@ -19,11 +19,10 @@
 # (<lingua_data>/interim, outputs/). As figuras do artigo declaram os PDFs como saída.
 #
 # As entradas que vêm do irmão (base ATL06, geometria da caixa, grades auxiliares) ficam fora:
-# não são produzidas aqui. Os identificadores do pré-registro (L02…L13) de cada etapa estão no
-# comentário ao lado e em docs/MAPA_ETAPAS.md.
+# não são produzidas aqui.
 #
 # Várias etapas guardam caches em <lingua_data>/interim e só os refazem se não existirem (por
-# exemplo L4_segmentos.parquet, L5c_x21.parquet, L9_celulas_*.csv). Para refazer de verdade,
+# exemplo segmentos_espessura.parquet, origem_periodo_x21.parquet, travessia_linha_celulas_*.csv). Para refazer de verdade,
 # apague o cache além de usar --forcerun.
 #
 # Para conferir que uma mudança de código não alterou resultados: rode e veja
@@ -41,23 +40,23 @@ MARCA = 'python -c "import datetime; print(datetime.datetime.now().isoformat())"
 # etapa: (script, [etapas de que depende], arquivo de config/ ou None, argumentos)
 ETAPAS = {
     # --- preparo da base
-    "mascarar_gelo_coerente": ("scripts/preparo/mascarar_gelo_coerente.py", [], "preparo", ""),                       # L02
-    "montar_base_atl06": ("scripts/preparo/montar_base_atl06.py", [], None, ""),                                       # L06a
+    "mascarar_gelo_coerente": ("scripts/preparo/mascarar_gelo_coerente.py", [], "preparo", ""),                    
+    "montar_base_atl06": ("scripts/preparo/montar_base_atl06.py", [], None, ""),                                    
     # --- erro da espessura hidrostática contra o radar
-    "avaliar_erro_hidrostatico": ("scripts/erro_hidrostatico/avaliar_erro_hidrostatico.py", [], "erro_hidrostatico", ""),   # L03
-    "avaliar_erro_hidrostatico_coerente": ("scripts/erro_hidrostatico/avaliar_erro_hidrostatico_coerente.py", ["avaliar_erro_hidrostatico"], "erro_hidrostatico", ""),   # L03b
+    "avaliar_erro_hidrostatico": ("scripts/erro_hidrostatico/avaliar_erro_hidrostatico.py", [], "erro_hidrostatico", ""),
+    "avaliar_erro_hidrostatico_coerente": ("scripts/erro_hidrostatico/avaliar_erro_hidrostatico_coerente.py", ["avaliar_erro_hidrostatico"], "erro_hidrostatico", ""),
     # --- derretimento lagrangiano 2019-2024
-    "estimar_derretimento_lingua": ("scripts/derretimento/estimar_derretimento_lingua.py", ["mascarar_gelo_coerente", "avaliar_erro_hidrostatico_coerente"], None, ""),   # L05 (com o estágio L04)
-    "estimar_derretimento_origem_periodo": ("scripts/derretimento/estimar_derretimento_origem_periodo.py", ["mascarar_gelo_coerente", "estimar_derretimento_lingua"], "derretimento", ""),   # L05c
-    "cruzar_linha_aterramento": ("scripts/derretimento/cruzar_linha_aterramento.py", ["mascarar_gelo_coerente", "estimar_derretimento_lingua"], "derretimento", ""),   # L09
+    "estimar_derretimento_lingua": ("scripts/derretimento/estimar_derretimento_lingua.py", ["mascarar_gelo_coerente", "avaliar_erro_hidrostatico_coerente"], None, ""),
+    "estimar_derretimento_origem_periodo": ("scripts/derretimento/estimar_derretimento_origem_periodo.py", ["mascarar_gelo_coerente", "estimar_derretimento_lingua"], "derretimento", ""),
+    "cruzar_linha_aterramento": ("scripts/derretimento/cruzar_linha_aterramento.py", ["mascarar_gelo_coerente", "estimar_derretimento_lingua"], "derretimento", ""),
     # --- base 2019-2026 e derretimento por período
-    "montar_base_espessura": ("scripts/preparo/montar_base_espessura.py", ["montar_base_atl06", "avaliar_erro_hidrostatico_coerente", "estimar_derretimento_lingua"], "preparo", ""),   # L10
-    "estimar_derretimento_por_periodo": ("scripts/derretimento/estimar_derretimento_por_periodo.py", ["mascarar_gelo_coerente", "montar_base_espessura"], "derretimento", ""),   # L11
+    "montar_base_espessura": ("scripts/preparo/montar_base_espessura.py", ["montar_base_atl06", "avaliar_erro_hidrostatico_coerente", "estimar_derretimento_lingua"], "preparo", ""),
+    "estimar_derretimento_por_periodo": ("scripts/derretimento/estimar_derretimento_por_periodo.py", ["mascarar_gelo_coerente", "montar_base_espessura"], "derretimento", ""),
     # --- verificações independentes
-    "comparar_metodos_derretimento": ("analises/verificacao_independente/comparar_metodos_derretimento.py", ["mascarar_gelo_coerente", "estimar_derretimento_lingua", "estimar_derretimento_origem_periodo"], "verificacao_independente", ""),   # L08
-    "dividir_caixa_fluxo": ("analises/verificacao_independente/dividir_caixa_fluxo.py", [], "caixa_fluxo", ""),   # L13
+    "comparar_metodos_derretimento": ("analises/verificacao_independente/comparar_metodos_derretimento.py", ["mascarar_gelo_coerente", "estimar_derretimento_lingua", "estimar_derretimento_origem_periodo"], "verificacao_independente", ""),
+    "dividir_caixa_fluxo": ("analises/verificacao_independente/dividir_caixa_fluxo.py", [], "caixa_fluxo", ""),
     # --- dados das figuras
-    "exportar_tabelas_derivadas": ("figuras/dados/exportar_tabelas_derivadas.py", ["estimar_derretimento_lingua", "comparar_metodos_derretimento", "estimar_derretimento_por_periodo"], None, ""),   # L90
+    "exportar_tabelas_derivadas": ("figuras/dados/exportar_tabelas_derivadas.py", ["estimar_derretimento_lingua", "comparar_metodos_derretimento", "estimar_derretimento_por_periodo"], None, ""),
 }
 # variáveis de ambiente da execução registrada
 AMBIENTE = {"dividir_caixa_fluxo": "CAIXA_PORTA_MEDIDA=1 CAIXA_NBOOT=50 "}

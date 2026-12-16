@@ -26,7 +26,7 @@ PKG = REPO / "src" / "derretimento_basal"
 
 # módulo copiado -> lista de (arquivo de origem relativo ao irmão)
 ORIGENS = {
-    "metodo_meng2025.py": ["arquivo/experimentos/derretimento_basal/comum/meng2025.py"],
+    "nucleo_lagrangiano.py": ["arquivo/experimentos/derretimento_basal/comum/meng2025.py"],
     "caixa_aterramento.py": ["arquivo/experimentos/linha_aterramento/balancear_caixa_aterramento.py",
                              "arquivo/experimentos/linha_aterramento/comum/caixa_aterramento.py"],
     "massa_firn_gia.py": ["src/thwaites_dyn/massa/firn_gia.py"],

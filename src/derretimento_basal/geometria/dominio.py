@@ -1,7 +1,6 @@
 """Caixa da língua da Thwaites e grade de células usadas por todas as etapas.
 
-Antes da reorganização cada etapa declarava a mesma caixa (L02, L03, L06a) ou a lia de outra
-etapa (L2.BOX, L5.CEL). Os valores são os mesmos.
+Todas as etapas leem a caixa e a célula daqui.
 """
 from __future__ import annotations
 

@@ -2,7 +2,7 @@
 
 Os cadernos, o código e o mapa das etapas deste repositório são publicados no portal
 https://williamjot.github.io/thwaites-notebooks/derretimento_basal/, que os lê daqui a cada build
-(decisão D57). O antigo site próprio (Sphinx em docs/source/) deixou de existir; para que os links
+O antigo site próprio (Sphinx em docs/source/) deixou de existir; para que os links
 antigos continuem valendo, cada página dele vira uma página que redireciona para a página
 equivalente do portal. A lista de páginas sai de notebooks/, como saía no site antigo:
 

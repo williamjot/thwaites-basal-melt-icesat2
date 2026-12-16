@@ -1,7 +1,7 @@
 """Firn (FAC) e ajuste isostático (GIA) amostrados nas células da grade de massa.
 
 Cópia, sem alterar o corpo das funções, das duas funções de `thwaites_dyn.massa.firn_gia` que a
-caixa de fluxo (caixa_aterramento.balanco) chama. Não reproduz Meng et al. (2025).
+caixa de fluxo (caixa_aterramento.balanco) chama.
 
 Origem (repositório irmão thwaites-dynamic-thinning, somente leitura):
     src/thwaites_dyn/massa/firn_gia.py

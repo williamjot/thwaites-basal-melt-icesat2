@@ -1,10 +1,10 @@
 """Caixa de fluxo euleriana da zona de aterramento: grade, alturas, curva gamma e balanço de massa.
 
-Esta caixa NÃO reproduz Meng et al. (2025): é o controle euleriano independente (L13). Cópia,
-sem alterar o corpo das funções, do que a etapa L13 chama (`balanco` e as funções de que ele
+Caixa de fluxo euleriana, a verificação independente do derretimento lagrangiano. Cópia,
+sem alterar o corpo das funções, do que `dividir_caixa_fluxo.py` chama (`balanco` e as funções de que ele
 depende), reunido num módulo só. Na origem as funções estavam em dois arquivos; como o `balanco`
 lê as globais do módulo (`OUTT`, `SUF`, `CAIXAS_EXTRA`, `LIMITES`), o comportamento é o mesmo
-quando L13 as redefine neste módulo.
+quando `dividir_caixa_fluxo.py` as redefine neste módulo.
 
 Origem (repositório irmão thwaites-dynamic-thinning, somente leitura):
     arquivo/experimentos/linha_aterramento/balancear_caixa_aterramento.py  (balanco, preencher,
@@ -17,11 +17,11 @@ Mudanças em relação à origem (só estas):
   - `ROOT` e `PAI` vêm de `derretimento_basal.caminhos`;
   - `RHO_I` e `RHO_W` são literais (917,0 e 1027,0): a origem importa `RHO_I` e `RHO_W_CAIXA` de
     `thwaites_dyn.constantes`. O experimento usa rho_w = 1027 kg m-3, diferente dos 1028 do módulo
-    de Meng; os dois valores coexistem aqui, cada um no seu módulo;
+    do núcleo lagrangiano; os dois valores coexistem aqui, cada um no seu módulo;
   - em `balanco`, as duas importações de `thwaites_dyn.massa` apontam para os módulos copiados
     `massa_firn_gia` e `massa_entrada_saida` (única linha do corpo que difere; o hash AST
     normalizado dessas duas linhas bate com a origem, ver tests/hashes_ast_origem.csv).
-Não foram copiadas `geometria`, `pontos` e `main`, que L13 não chama (L13 lê `geometria.nc` e
+Não foram copiadas `geometria`, `pontos` e `main`, que não são chamadas (`dividir_caixa_fluxo.py` lê `geometria.nc` e
 `pontos.parquet` já gerados no irmão).
 """
 from __future__ import annotations

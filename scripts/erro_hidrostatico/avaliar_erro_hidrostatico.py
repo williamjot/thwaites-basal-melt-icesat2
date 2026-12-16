@@ -1,4 +1,4 @@
-"""Erro da espessura hidrostática na língua contra o radar MCoRDS, 2009-2018 (etapa L03).
+"""Erro da espessura hidrostática na língua contra o radar MCoRDS, 2009-2018.
 
 Por ponto de radar (média de 100 m ao longo do voo): H_hidro = K (s - geoide - MDT - maré - FAC);
 dH = H_hidro - H_radar. s vem da elevação e da distância à superfície do próprio voo (WGS84);
@@ -7,10 +7,9 @@ sem DAC); FAC = média IMAU de 2019. d = distância assinada à linha InSAR do a
 Calibração nos voos <= 2014, validação em 2016-2018; a unidade independente é o voo.
 
 Entradas: radar MCoRDS, linha InSAR e modelos de maré (<workspace>); geoide da base ATL06 e
-          máscara da réplica de Meng (meng_twgt/mascara.nc) no irmão
-Saídas:   <lingua_data>/interim/L3_pontos.parquet (e o cache de maré L3_mare.parquet);
-          outputs/tables/L3_curva.csv, L3_validacao.csv
-Critérios: docs/PRE_REGISTRO.md, L3
+          máscara da língua no irmão (meng_twgt/mascara.nc)
+Saídas:   <lingua_data>/interim/erro_hidrostatico_pontos.parquet (e o cache de maré erro_hidrostatico_mare.parquet);
+          outputs/tables/erro_hidrostatico_curva.csv, erro_hidrostatico_validacao.csv
 
 Uso (da raiz do repositório):
     python scripts/erro_hidrostatico/avaliar_erro_hidrostatico.py [--mare]   (--mare refaz o cache de maré)
@@ -23,7 +22,7 @@ import numpy as np
 import pandas as pd
 
 from derretimento_basal import caminhos
-from derretimento_basal import metodo_meng2025 as meng   # reprodução direta de Meng et al. (2025); ver o cabeçalho do módulo
+from derretimento_basal import nucleo_lagrangiano as nucleo   # copiado do irmão; ver o cabeçalho do módulo
 from derretimento_basal.config import parametros
 from derretimento_basal.constantes import K, MDT
 from derretimento_basal.espessura.hidrostatica import curva
@@ -34,7 +33,7 @@ MCORDS = caminhos.WORKSPACE / "data" / "validation" / "mcords"
 TIDE_DIR = caminhos.WORKSPACE / "data" / "tide_models"
 INT = caminhos.INTERIM
 TAB = caminhos.OUTT
-meng.configurar("twgt")          # pasta de cache da língua no irmão (lida aqui só para mascara.nc)
+nucleo.configurar("twgt")          # pasta de cache da língua no irmão (lida aqui só para mascara.nc)
 
 PAR = parametros("erro_hidrostatico", "avaliar_erro_hidrostatico")
 PASSO = PAR["PASSO"]             # m, média ao longo do voo
@@ -72,7 +71,7 @@ def ler_radar() -> pd.DataFrame:
 
 
 def mare(R: pd.DataFrame) -> np.ndarray:
-    f = INT / "L3_mare.parquet"
+    f = INT / "erro_hidrostatico_mare.parquet"
     if f.is_file():
         T = pd.read_parquet(f)
         if len(T) == len(R):
@@ -102,7 +101,7 @@ def distancia_gl(R: pd.DataFrame) -> np.ndarray:
     gl = gpd.read_file(GL_INSAR).to_crs(3031)
     gl["ano"] = pd.to_datetime(gl.Date_1).dt.year
     gl = gl[gl.intersects(shapely.box(BOX[0] - 20e3, BOX[2] - 20e3, BOX[1] + 20e3, BOX[3] + 20e3))]
-    X, Y, VX, VY, _ = meng._vel_campos()
+    X, Y, VX, VY, _ = nucleo._vel_campos()
     ivx = RegularGridInterpolator((Y, X), VX.mean(0), bounds_error=False)
     ivy = RegularGridInterpolator((Y, X), VY.mean(0), bounds_error=False)
     out = np.full(len(R), np.nan)
@@ -130,25 +129,25 @@ def main() -> int:
     INT.mkdir(parents=True, exist_ok=True)
     TAB.mkdir(parents=True, exist_ok=True)
     R = ler_radar()
-    if a.mare and (INT / "L3_mare.parquet").is_file():
-        (INT / "L3_mare.parquet").unlink()
+    if a.mare and (INT / "erro_hidrostatico_mare.parquet").is_file():
+        (INT / "erro_hidrostatico_mare.parquet").unlink()
     R["T"] = mare(R)
     R["geoide"] = geoide(R)
-    t_s, smb, t_f, fac, _ = meng.smb_e_firn(R.x.values, R.y.values)
+    t_s, smb, t_f, fac, _ = nucleo.smb_e_firn(R.x.values, R.y.values)
     R["fac"] = fac[(t_f >= 2019.0) & (t_f < 2020.0)].mean(0)
     R["d"] = distancia_gl(R)
-    m = __import__("xarray").open_dataset(meng.OUT / "mascara.nc")
+    m = __import__("xarray").open_dataset(nucleo.OUT / "mascara.nc")
     R["v"] = m.v.interp(x=("p", R.x.values), y=("p", R.y.values), method="nearest").values
     R["teis"] = m.teis.astype("int8").interp(x=("p", R.x.values), y=("p", R.y.values), method="nearest").values.astype(bool)
     R["fb"] = R.s - R.geoide - MDT - R["T"]
     R["H_hidro"] = K * (R.fb - R.fac)
     R["dH"] = R.H_hidro - R.H_radar
-    R.to_parquet(INT / "L3_pontos.parquet", index=False)
+    R.to_parquet(INT / "erro_hidrostatico_pontos.parquet", index=False)
 
     D = R[np.isfinite(R.dH) & np.isfinite(R.d) & (R.H_radar >= 100) & ~R.teis & (R.v >= 1000)]
     cal, val = D[D.ano <= 2014], D[D.ano >= 2016]
     c = curva(cal)
-    c.to_csv(TAB / "L3_curva.csv")
+    c.to_csv(TAB / "erro_hidrostatico_curva.csv")
     corr = np.interp(val.d, c.index.astype(float), c["median"].values)
     val = val.assign(err0=val.dH.abs(), err1=(val.dH - corr).abs())
     linhas = []
@@ -161,7 +160,7 @@ def main() -> int:
                            dH_mediano=pv.dH.median()))
     V = pd.DataFrame(linhas)
     V["passa"] = V.reducao >= 0.30
-    V.to_csv(TAB / "L3_validacao.csv", index=False)
+    V.to_csv(TAB / "erro_hidrostatico_validacao.csv", index=False)
     pd.set_option("display.width", 200)
     print("calibração: voos", cal.voo.nunique(), "| validação: voos", val.voo.nunique())
     print(c.round(1).to_string())

@@ -1,6 +1,6 @@
 name: Publicar redirecionamento para o portal (GitHub Pages)
 
-# Os cadernos deste repositório são publicados no portal thwaites-notebooks (decisão D57).
+# Os cadernos deste repositório são publicados no portal thwaites-notebooks.
 # Este site só redireciona os endereços antigos para as páginas equivalentes de lá.
 on:
   push:

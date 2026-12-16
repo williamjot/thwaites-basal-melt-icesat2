@@ -10,7 +10,7 @@
 `recursos/MANIFESTO.csv` lista, uma linha por arquivo, todas as cópias vindas do irmão
 (`thwaites-dynamic-thinning`, commit `2cfca43483d6a5d61841684f013c42366062c9cc`) ou de `LINGUA/`
 (pasta antiga): `relevo_1km.csv`, `caixa_porta_medida_resumo.csv`, `porta_mar_dH.csv`,
-`meng_teis_*.pdf` e `lingua_*.csv`. Colunas: `arquivo` (caminho neste repositório), `origem`,
+`teis_*.pdf` e `lingua_*.csv`. Colunas: `arquivo` (caminho neste repositório), `origem`,
 `sha1` (bytes do arquivo de origem; no Windows os CSV de origem têm fim de linha CRLF), `sha1_git`
 (bytes como o git guarda aqui, fim de linha LF; para PDF é igual a `sha1`), `data` (última
 alteração do arquivo na origem: data do último commit no irmão, ou data de modificação em

@@ -3,5 +3,5 @@
 # O parâmetro da caixa de fluxo (dividir_caixa_fluxo) fica em config/caixa_fluxo.yaml, que o módulo
 # copiado do irmão (massa_entrada_saida.SIS_K) lê com esse nome.
 
-comparar_metodos_derretimento:    # curva m(d) e caixa euleriana (L08)
+comparar_metodos_derretimento:    # curva m(d) e caixa euleriana
   G_JK: 5     # grupos de RGT do jackknife (rgt mod G_JK)

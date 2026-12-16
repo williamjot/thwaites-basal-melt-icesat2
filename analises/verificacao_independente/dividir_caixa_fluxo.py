@@ -1,13 +1,12 @@
-"""Sub-caixas da caixa de fluxo euleriana no tronco (etapa L13, teste T2).
+"""Sub-caixas da caixa de fluxo euleriana no tronco.
 
 Reaproveita derretimento_basal.caixa_aterramento.balanco (copiado do irmão) pelos ganchos
 CAIXAS_EXTRA e LIMITES do módulo: caixa apoiada (-10 a -3 km de d), caixa junto à linha (-3 a
-+5 km) e a referência RM5_tronco, com a porta do mar medida (D27). O sistemático SIS_K da
++5 km) e a referência RM5_tronco, com a porta do mar medida. O sistemático SIS_K da
 calibração Sentinel-1 está em config/caixa_fluxo.yaml (lido pelo módulo copiado).
 
 Entradas: <project>/data/interim/caixa/geometria.nc, pontos.parquet
-Saídas:   outputs/tables/L13/
-Critérios: docs/PRE_REGISTRO.md, L13
+Saídas:   outputs/tables/caixa_fluxo/
 
 As duas variáveis de ambiente abaixo são as da execução registrada (o Snakefile as define).
 
@@ -21,8 +20,8 @@ from derretimento_basal import caixa_aterramento
 from derretimento_basal import caminhos
 
 C = caixa_aterramento
-C.OUTT = caminhos.OUTT / "L13"
-C.SUF = "_L13"
+C.OUTT = caminhos.OUTT / "caixa_fluxo"
+C.SUF = ""
 
 
 def caixas(g, gelo, sl):

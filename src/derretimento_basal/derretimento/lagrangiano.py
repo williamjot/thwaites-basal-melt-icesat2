@@ -1,14 +1,15 @@
-"""Derretimento lagrangiano por célula: advecção das parcelas e ajuste de Meng na posição de origem.
+"""Derretimento lagrangiano por célula: advecção das parcelas e ajuste de superfície na posição de origem.
 
-m = SMB/rho_i - DH/Dt - <H div v>, com DH/Dt = K a6 do ajuste de plano (Meng et al. 2025) dos
+m = SMB/rho_i - DH/Dt - <H div v>, com DH/Dt = K a6 do ajuste de plano dos
 segmentos cuja posição na época de referência cai numa janela de 2 km em torno do centro da célula.
 
-Antes estas funções ficavam nas etapas e eram lidas por outras etapas:
-  FAIXAS, PERIODOS                    L05, L05c (lidas por L05c, L08)
-  advectar, posicoes, ajustar_celulas, completar      L05c (lidas por L08)
-  advectar_em_blocos                  L10 (lida por L11)
-  ajuste_plano_duracao                L09 `ajuste` (lida por L11)
-O corpo de cada uma é o mesmo.
+Quem usa:
+  FAIXAS, PERIODOS                    estimar_derretimento_lingua, estimar_derretimento_origem_periodo,
+                                      comparar_metodos_derretimento
+  advectar, posicoes, ajustar_celulas, completar      estimar_derretimento_origem_periodo,
+                                      comparar_metodos_derretimento
+  advectar_em_blocos                  montar_base_espessura, estimar_derretimento_por_periodo
+  ajuste_plano_duracao                cruzar_linha_aterramento, estimar_derretimento_por_periodo
 """
 from __future__ import annotations
 
@@ -16,13 +17,13 @@ import numpy as np
 import pandas as pd
 
 from derretimento_basal import caminhos
-from derretimento_basal import metodo_meng2025 as meng
+from derretimento_basal import nucleo_lagrangiano as nucleo
 from derretimento_basal.constantes import K
 from derretimento_basal.geometria.dominio import BOX, CEL
 
 # faixas de distância à linha de aterramento (km, + a jusante)
 FAIXAS = {"0–5 km": (0, 5), "5–10 km": (5, 10), "10–20 km": (10, 20), "≥20 km": (20, 99)}
-# períodos de L05c: origem na época t0 (ciclos da máscara L02 e anos da velocidade do período)
+# períodos da origem por período: origem na época t0 (ciclos da máscara coerente e anos da velocidade do período)
 PERIODOS = {"p1": dict(t0=2019.0, t1=2021.5, ciclos=[2, 3], anos=[2019, 2020, 2021]),
             "p2": dict(t0=2021.5, t1=2024.0, ciclos=[11, 12], anos=[2021, 2022])}
 
@@ -70,12 +71,12 @@ def posicoes(P: pd.DataFrame, p: str) -> pd.DataFrame:
     """Posição (xr, yr) na origem do período p: x19 da réplica para p1; advecção até 2021,5 para p2 (cache)."""
     if p == "p1":                                   # origem 2019,0 = x19 da réplica (mesmo esquema)
         return P.assign(xr=P.x19, yr=P.y19)
-    f = caminhos.INTERIM / "L5c_x21.parquet"
+    f = caminhos.INTERIM / "origem_periodo_x21.parquet"
     if f.is_file():
         A = pd.read_parquet(f)
     else:
         print(f"  advectando {len(P)} segmentos até 2021,5", flush=True)
-        xr, yr = advectar(P.x.values, P.y.values, P.t.values, PERIODOS[p]["t0"], meng.Velocidade("linear"))
+        xr, yr = advectar(P.x.values, P.y.values, P.t.values, PERIODOS[p]["t0"], nucleo.Velocidade("linear"))
         A = pd.DataFrame(dict(x=P.x.values, y=P.y.values, t=P.t.values, xr=xr, yr=yr))
         A.to_parquet(f, index=False)
     assert len(A) == len(P) and np.allclose(A.t.values, P.t.values)
@@ -83,7 +84,7 @@ def posicoes(P: pd.DataFrame, p: str) -> pd.DataFrame:
 
 
 def ajustar_celulas(P: pd.DataFrame) -> pd.DataFrame:
-    """Ajuste de Meng por célula de 1 km na posição de origem (xr, yr), janela de 2 km, n >= 30, se(a6) <= 0,5."""
+    """Ajuste de superfície por célula de 1 km na posição de origem (xr, yr), janela de 2 km, n >= 30, se(a6) <= 0,5."""
     from scipy.spatial import cKDTree
     gx = np.arange(BOX[0] + CEL / 2, BOX[1], CEL)
     gy = np.arange(BOX[2] + CEL / 2, BOX[3], CEL)
@@ -100,7 +101,7 @@ def ajustar_celulas(P: pd.DataFrame) -> pd.DataFrame:
             idx = idx[(np.abs(xr[idx] - xc) <= CEL) & (np.abs(yr[idx] - yc) <= CEL)]
             if len(idx) < 30:
                 continue
-            f = meng.ajuste_plano((xr[idx] - xc) / 1e3, (yr[idx] - yc) / 1e3, t[idx], h[idx])
+            f = nucleo.ajuste_plano((xr[idx] - xc) / 1e3, (yr[idx] - yc) / 1e3, t[idx], h[idx])
             if f is None or f["se_a6"] > 0.5:
                 continue
             k = idx[f["ok"]]
@@ -125,9 +126,9 @@ def completar(C: pd.DataFrame, smb_cel: dict, regiao: dict) -> pd.DataFrame:
 
 
 def ajuste_plano_duracao(dx, dy, t, h, span, n_min=30):
-    """ajuste_plano de Meng com duração mínima `span` (anos)."""
+    """ajuste_plano com duração mínima `span` (anos)."""
     ok = np.ones(len(h), bool)
-    X = np.c_[np.ones_like(dx), dx, dy, dx * dx, dy * dy, dx * dy, t - meng.T0]
+    X = np.c_[np.ones_like(dx), dx, dy, dx * dx, dy * dy, dx * dy, t - nucleo.T0]
     for _ in range(10):
         if ok.sum() < n_min or np.ptp(t[ok]) < span:
             return None

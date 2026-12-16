@@ -1,10 +1,10 @@
-# Parâmetros da caixa de fluxo (L13). Uma seção por script; cada constante tem o nome que
+# Parâmetros da caixa de fluxo. Uma seção por script; cada constante tem o nome que
 # tem no código.
 
 dividir_caixa_fluxo:
   # Sistemático declarado da calibração Sentinel-1 × ITS_LIVE (fração), somado em quadratura ao
   # desvio entre pares em `massa_entrada_saida.k_s1`. Valor copiado de `calcular_entrada_saida.SIS_K`
   # em config/balanco_massa.yaml do irmão, commit 2cfca43483d6a5d61841684f013c42366062c9cc.
-  # ATENÇÃO: este valor depende da decisão A6, ainda ABERTA no irmão thwaites-dynamic-thinning.
-  # Quando a A6 fechar, conferir se 0,02 continua valendo e atualizar aqui (e a decisão no registro).
+  # ATENÇÃO: o sistemático da calibração Sentinel-1 está em aberto no irmão thwaites-dynamic-thinning.
+  # Quando lá se decidir, conferir se 0,02 continua valendo e atualizar aqui e em docs/ESCOLHAS.md.
   SIS_K: 0.02

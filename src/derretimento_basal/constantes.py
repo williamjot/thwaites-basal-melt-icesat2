@@ -1,8 +1,7 @@
 """Constantes físicas e de referência usadas em mais de uma etapa.
 
-Os valores são os mesmos que as etapas usavam antes da reorganização (K vinha de
-metodo_meng2025.K, com as mesmas densidades e a mesma fórmula; o resultado é o mesmo número).
-Exceção registrada: a caixa de fluxo copiada do irmão (caixa_aterramento) usa rho_w = 1027 kg m-3
+K é o mesmo de nucleo_lagrangiano.K (mesmas densidades, mesma fórmula, mesmo número).
+Exceção: a caixa de fluxo copiada do irmão (caixa_aterramento) usa rho_w = 1027 kg m-3
 e mantém esse valor no próprio módulo.
 """
 from __future__ import annotations

@@ -8,7 +8,7 @@ em três pastas lidas de config/caminhos.yaml (copie config/caminhos.example.yam
     workspace_dir   dados compartilhados (WORKSPACE; BedMachine, radar, marés, linhas InSAR)
 
 As variáveis de ambiente LINGUA_DATA, PROJECT_DIR e WORKSPACE_DIR têm precedência sobre o arquivo.
-Um config/paths.yaml antigo (nome anterior à reorganização) ainda é lido se caminhos.yaml não existir.
+Um config/paths.yaml ainda é lido se caminhos.yaml não existir.
 
 O pacote precisa estar instalado em modo editável (pip install -e .) para que ROOT aponte para
 o repositório e não para o site-packages.

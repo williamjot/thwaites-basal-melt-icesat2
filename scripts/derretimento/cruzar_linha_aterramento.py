@@ -1,15 +1,14 @@
-"""Derretimento lagrangiano incluindo as parcelas que cruzam a linha de aterramento em 2019-24 (etapa L09).
+"""Derretimento lagrangiano incluindo as parcelas que cruzam a linha de aterramento em 2019-24.
 
 Origem em gelo coerente flutuante, ou apoiado até 10 km a montante da linha de 2019; só os
-segmentos flutuantes (d >= 0) entram no ajuste. Duração mínima do ajuste de 2 anos (Meng) e de
-1 ano (sensibilidade); com e sem a correção de L03b. sigma por jackknife em grupos de RGT. Faixas
+segmentos flutuantes (d >= 0) entram no ajuste. Duração mínima do ajuste de 2 anos (principal) e de
+1 ano (sensibilidade); com e sem a correção de espessura. sigma por jackknife em grupos de RGT. Faixas
 finas de distância pela mediana de d da célula, por setor (tronco 0-7 / TEIS). O ajuste com
 duração mínima está em derretimento_basal.derretimento.lagrangiano.ajuste_plano_duracao.
 
-Entradas: <lingua_data>/interim/L4_segmentos.parquet (etapa L05), L2_celulas.parquet (etapa L02);
+Entradas: <lingua_data>/interim/segmentos_espessura.parquet, mascara_coerente_celulas.parquet;
           <project>/data/interim/caixa/geometria.nc
-Saídas:   <lingua_data>/interim/L9_segmentos.parquet, L9_celulas_*.csv; outputs/tables/L9_faixas.csv, L9_0a5km.csv
-Critérios: docs/PRE_REGISTRO.md, L9
+Saídas:   <lingua_data>/interim/travessia_linha_segmentos.parquet, travessia_linha_celulas_*.csv; outputs/tables/travessia_linha_faixas.csv, travessia_linha_0a5km.csv
 
 Uso (da raiz do repositório):
     python scripts/derretimento/cruzar_linha_aterramento.py
@@ -20,12 +19,12 @@ import numpy as np
 import pandas as pd
 
 from derretimento_basal import caminhos
-from derretimento_basal import metodo_meng2025 as meng
+from derretimento_basal import nucleo_lagrangiano as nucleo
 from derretimento_basal.config import parametros
 from derretimento_basal.constantes import K, RHO_I
 from derretimento_basal.derretimento.lagrangiano import ajuste_plano_duracao
 from derretimento_basal.derretimento.origem import origem_coerente
-from derretimento_basal.espessura.segmentos_l4 import estagio_L4
+from derretimento_basal.espessura.segmentos import estagio_segmentos
 from derretimento_basal.forcantes.velocidade import divergencia_grade
 from derretimento_basal.geometria.dominio import BOX, CEL
 from derretimento_basal.geometria.linha_aterramento import distancia_por_ano
@@ -63,12 +62,12 @@ def ajustar(P, span):
 
 
 def segmentos():
-    f = INT / "L9_segmentos.parquet"
+    f = INT / "travessia_linha_segmentos.parquet"
     if f.is_file():
         return pd.read_parquet(f)
     import xarray as xr
     from scipy.interpolate import NearestNDInterpolator
-    P = estagio_L4()
+    P = estagio_segmentos()
     P = P[(P.t >= 2019.0) & (P.t < 2024.0) & (P.d >= 0)].reset_index(drop=True)
     # origem: coerente flutuante a montante (ciclos 2–3) OU apoiada a ≤ 10 km da linha de 2019
     coe = origem_coerente(P)
@@ -85,7 +84,7 @@ def segmentos():
     j = np.clip(((P.y - BOX[2]) // CEL).astype(int), 0, dv.shape[0] - 1)
     P["divv"] = dv[j, i]
     P.to_parquet(f, index=False)
-    print(f"L9: {len(P)} segmentos flutuantes; origem apoiada {P.origem_apoiada.mean():.1%}", flush=True)
+    print(f"travessia: {len(P)} segmentos flutuantes; origem apoiada {P.origem_apoiada.mean():.1%}", flush=True)
     return P
 
 
@@ -99,7 +98,7 @@ def main() -> int:
     gx = np.arange(BOX[0] + CEL / 2, BOX[1], CEL)
     gy = np.arange(BOX[2] + CEL / 2, BOX[3], CEL)
     GX, GY = np.meshgrid(gx, gy)
-    t_s, smb_all, _, _, _ = meng.smb_e_firn(GX.ravel(), GY.ravel())
+    t_s, smb_all, _, _, _ = nucleo.smb_e_firn(GX.ravel(), GY.ravel())
     smb = dict(zip(zip(GX.ravel(), GY.ravel()), smb_all.mean(0) / RHO_I))
     linhas = []
     for span in (2.0, 1.0):
@@ -110,7 +109,7 @@ def main() -> int:
             P["Hdivv"] = K * P.h_eq * P.divv
             Cs = {}
             for g in range(-1, G_JK):
-                f = INT / f"L9_celulas_{span:.0f}a_{corr}_g{g}.csv"
+                f = INT / f"travessia_linha_celulas_{span:.0f}a_{corr}_g{g}.csv"
                 if f.is_file():
                     C = pd.read_csv(f)
                 else:
@@ -132,7 +131,7 @@ def main() -> int:
                                        menos_Hdivv=-q.Hdivv.mean(), H=q.Hbar.median(), t_span=q.t_span.median()))
     F = pd.DataFrame(linhas)
     F["medida"] = (F.n_cel >= 10) & (F.sig_jk < 0.5 * F.m.abs())
-    F.to_csv(TAB / "L9_faixas.csv", index=False)
+    F.to_csv(TAB / "travessia_linha_faixas.csv", index=False)
     pd.set_option("display.width", 250)
     print(F.round(1).to_string(index=False))
     # 0–5 km ponderado por km de distância
@@ -144,7 +143,7 @@ def main() -> int:
         s = np.sqrt(np.sum((w * q.sig_jk) ** 2)) / w.sum() if len(q) else np.nan
         R.append(dict(duracao_min=span, correcao=corr, setor=setor, m_0_5=m, sig=s, faixas=len(q)))
     R = pd.DataFrame(R)
-    R.to_csv(TAB / "L9_0a5km.csv", index=False)
+    R.to_csv(TAB / "travessia_linha_0a5km.csv", index=False)
     print(R.round(1).to_string(index=False))
     return 0
 

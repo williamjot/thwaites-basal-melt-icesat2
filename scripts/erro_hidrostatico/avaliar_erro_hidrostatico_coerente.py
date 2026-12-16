@@ -1,13 +1,12 @@
-"""Erro hidrostático restrito ao gelo coerente (etapa L03b).
+"""Erro hidrostático restrito ao gelo coerente.
 
-Usa o cache de L03 e acrescenta: coerente = fb >= 15 m num trecho contínuo >= 3 km do mesmo voo
+Usa o cache de avaliar_erro_hidrostatico e acrescenta: coerente = fb >= 15 m num trecho contínuo >= 3 km do mesmo voo
 (buracos <= 300 m); dentro do polígono flutuante do MEaSUREs; d sem os anéis de ilha; pontos a
 < 2 km de um anel fechado < 50 km (ilha de ancoragem) ficam de fora. A curva de calibração
-(outputs/tables/L3b_curva.csv) é a correção usada a jusante (espessura.hidrostatica).
+(outputs/tables/erro_hidrostatico_coerente_curva.csv) é a correção usada a jusante (espessura.hidrostatica).
 
-Entradas: <lingua_data>/interim/L3_pontos.parquet (etapa L03)
-Saídas:   <lingua_data>/interim/L3b_pontos.parquet; outputs/tables/L3b_curva.csv, L3b_validacao.csv
-Critérios: docs/PRE_REGISTRO.md, L3b
+Entradas: <lingua_data>/interim/erro_hidrostatico_pontos.parquet
+Saídas:   <lingua_data>/interim/erro_hidrostatico_coerente_pontos.parquet; outputs/tables/erro_hidrostatico_coerente_curva.csv, erro_hidrostatico_coerente_validacao.csv
 
 Uso (da raiz do repositório):
     python scripts/erro_hidrostatico/avaliar_erro_hidrostatico_coerente.py
@@ -18,7 +17,7 @@ import numpy as np
 import pandas as pd
 
 from derretimento_basal import caminhos
-from derretimento_basal import metodo_meng2025 as meng
+from derretimento_basal import nucleo_lagrangiano as nucleo
 from derretimento_basal.config import parametros
 from derretimento_basal.espessura.hidrostatica import curva
 from derretimento_basal.geometria.dominio import BOX
@@ -26,7 +25,7 @@ from derretimento_basal.geometria.linha_aterramento import GL_INSAR
 
 INT, TAB = caminhos.INTERIM, caminhos.OUTT
 PAR = parametros("erro_hidrostatico", "avaliar_erro_hidrostatico_coerente")
-PASSO = PAR["PASSO"]             # m, passo dos pontos de L03
+PASSO = PAR["PASSO"]             # m, passo dos pontos de avaliar_erro_hidrostatico
 F_MIN, L_MIN, GAP_K = PAR["F_MIN"], PAR["L_MIN"], PAR["GAP_K"]   # GAP_K: buraco ≤ 300 m em passos de 100 m
 
 
@@ -54,7 +53,7 @@ def linha_principal(R: pd.DataFrame):
     gl["ano"] = pd.to_datetime(gl.Date_1).dt.year
     B = BOX
     gl = gl[gl.intersects(shapely.box(B[0] - 20e3, B[2] - 20e3, B[1] + 20e3, B[3] + 20e3))]
-    X, Y, VX, VY, _ = meng._vel_campos()
+    X, Y, VX, VY, _ = nucleo._vel_campos()
     ivx = RegularGridInterpolator((Y, X), VX.mean(0), bounds_error=False)
     ivy = RegularGridInterpolator((Y, X), VY.mean(0), bounds_error=False)
     d = np.full(len(R), np.nan)
@@ -84,20 +83,20 @@ def linha_principal(R: pd.DataFrame):
 def main() -> int:
     import geopandas as gpd
     import shapely
-    R = pd.read_parquet(INT / "L3_pontos.parquet")
+    R = pd.read_parquet(INT / "erro_hidrostatico_pontos.parquet")
     R["coerente"] = coerencia(R)
-    ib = gpd.read_file(meng.MEAS / "IceBoundaries_Antarctica_v02.shp").to_crs(3031)
+    ib = gpd.read_file(nucleo.MEAS / "IceBoundaries_Antarctica_v02.shp").to_crs(3031)
     flut = ib[(ib.NAME == "Thwaites") & (ib.TYPE == "FL")].geometry.union_all()
     R["dentro"] = shapely.contains_xy(flut, R.x.values, R.y.values)
     R["d"], R["ilha"] = linha_principal(R)
-    R.to_parquet(INT / "L3b_pontos.parquet", index=False)
+    R.to_parquet(INT / "erro_hidrostatico_coerente_pontos.parquet", index=False)
     base = R[np.isfinite(R.dH) & np.isfinite(R.d) & (R.H_radar >= 100) & ~R.teis & (R.v >= 1000)]
     D = base[base.coerente & base.dentro & ~base.ilha]
     print(f"pontos: base {len(base)}, coerentes {base.coerente.sum()}, + flutuante {(base.coerente & base.dentro).sum()}, "
           f"+ sem ilha {len(D)}; voos {D.voo.nunique()}")
     cal, val = D[D.ano <= 2014], D[D.ano >= 2016]
     c = curva(cal)
-    c.to_csv(TAB / "L3b_curva.csv")
+    c.to_csv(TAB / "erro_hidrostatico_coerente_curva.csv")
     corr = np.interp(val.d, c.index.astype(float), c["median"].values)
     val = val.assign(err0=val.dH.abs(), err1=(val.dH - corr).abs())
     linhas = []
@@ -112,7 +111,7 @@ def main() -> int:
                            dH_val_mediano=pv.dH.median()))
     V = pd.DataFrame(linhas)
     V["passa"] = V.reducao >= 0.30
-    V.to_csv(TAB / "L3b_validacao.csv", index=False)
+    V.to_csv(TAB / "erro_hidrostatico_coerente_validacao.csv", index=False)
     pd.set_option("display.width", 220)
     print(c.round(1).T.to_string())
     print(V.round(2).to_string(index=False))

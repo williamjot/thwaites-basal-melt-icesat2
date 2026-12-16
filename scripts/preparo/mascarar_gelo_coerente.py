@@ -1,4 +1,4 @@
-"""Máscara de gelo coerente na língua da Thwaites, por data (etapa L02 do pré-registro).
+"""Máscara de gelo coerente na língua da Thwaites, por data.
 
 Um segmento é espesso quando o bordo livre fb = h - geoide + 1,65 m (h já sem maré e DAC) é
 >= F; um trecho coerente é uma sequência de segmentos espessos com buracos <= 300 m e
@@ -10,8 +10,7 @@ conferência com as frentes e as configurações (F, L) testadas (config/preparo
 
 Entradas: base ATL06 da plataforma no irmão (meng_twgt/pontos.parquet); fronteiras MEaSUREs;
           frentes IceLines (<workspace>/data/calving_fronts.parquet)
-Saídas:   <lingua_data>/interim/L2_celulas.parquet; outputs/tables/L2_conferencia.csv, L2_resumo.csv
-Critérios: docs/PRE_REGISTRO.md, L2
+Saídas:   <lingua_data>/interim/mascara_coerente_celulas.parquet; outputs/tables/mascara_coerente_conferencia.csv, mascara_coerente_resumo.csv
 
 Uso (da raiz do repositório):
     python scripts/preparo/mascarar_gelo_coerente.py
@@ -83,7 +82,7 @@ def main() -> int:
     P = classificar(P, CONFIGS)
     G = celulas(P)
     G = G.merge(montante_por_ciclo(G), on=["cycle", "i", "j"])
-    G.to_parquet(INT / "L2_celulas.parquet", index=False)
+    G.to_parquet(INT / "mascara_coerente_celulas.parquet", index=False)
     conf, res = [], []
     for F, L in CONFIGS:
         cl = f"cls_F{F:.0f}_L{L/1e3:.0f}"
@@ -100,9 +99,9 @@ def main() -> int:
                         frac_jusante_coerente=C.frac_jusante_coerente.median(),
                         ciclos_passam=int(((C.frac_coerentes_a_montante >= 0.8) & (C.frac_jusante_coerente <= 0.2)).sum()),
                         area_coerente_med_km2=C.area_coerente_montante_km2.median()))
-    pd.DataFrame(conf).to_csv(TAB / "L2_conferencia.csv", index=False)
+    pd.DataFrame(conf).to_csv(TAB / "mascara_coerente_conferencia.csv", index=False)
     R = pd.DataFrame(res)
-    R.to_csv(TAB / "L2_resumo.csv", index=False)
+    R.to_csv(TAB / "mascara_coerente_resumo.csv", index=False)
     pd.set_option("display.width", 200)
     print(R.round(3).to_string(index=False))
     return 0

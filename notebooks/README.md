@@ -8,7 +8,7 @@ Doze cadernos Jupyter, em português, que explicam como este repositório estima
 | [01](01_espessura_hidrostatica.ipynb) | Espessura hidrostática, propagação de erros e validação contra radar (`avaliar_erro_hidrostatico`, `avaliar_erro_hidrostatico_coerente`) |
 | [02](02_mascara_gelo_coerente.ipynb) | Máscara de gelo coerente (`mascarar_gelo_coerente`): F = 15 m, L = 3 km e sensibilidade |
 | [03](03_conservacao_de_massa.ipynb) | Conservação de massa: forma Euleriana e Lagrangiana do derretimento |
-| [04](04_advecao_e_ajuste_de_meng.ipynb) | Advecção de parcelas (RK2) e o ajuste de Meng com seus critérios |
+| [04](04_advecao_e_ajuste_de_superficie.ipynb) | Advecção de parcelas (RK2) e o ajuste de superfície com seus critérios |
 | [05](05_divergencia_do_fluxo.ipynb) | Divergência do fluxo: derivadas numéricas e amplificação de ruído |
 | [06](06_jackknife_e_deteccao_de_mudanca.ipynb) | Jackknife por grupos de trilhas e detecção de mudança entre períodos |
 | [07](07_caixa_de_fluxo_e_limitacoes.ipynb) | Caixa de fluxo Euleriana (`comparar_metodos_derretimento`, `dividir_caixa_fluxo`) e limitações |

@@ -5,9 +5,8 @@ Cada linha de `tests/afirmacoes.csv` diz: neste arquivo de texto (`arquivo`), o 
 `outputs/figures/dados/`, quando a tabela de origem ainda não é gerada por script) e, arredondado a
 `casas`, ele deve coincidir com `esperado`.
 
-Escopo: `README.md`, `docs/relatorio/relatorio.tex`, `docs/metodos/metodos.md`, `docs/PRE_REGISTRO.md`.
-Ficam de fora os cadernos (`notebooks/`) e `docs/DECISOES.md` (cópia do registro compartilhado
-com outros repositórios).
+Escopo: `README.md`, `docs/relatorio/relatorio.tex`, `docs/metodos/metodos.md`.
+Ficam de fora os cadernos (`notebooks/`), que têm teste próprio, e `docs/ESCOLHAS.md`.
 
 Divergências conhecidas entre texto e tabela ficam como `xfail(strict=True)` com o código `DIV-xx`
 do relatório I2c. Nada é corrigido em silêncio: quando o texto ou a tabela forem corrigidos, o
@@ -68,89 +67,89 @@ def _um(df: pd.DataFrame, col: str):
 
 
 # ---------- auxiliares: cada um = um CSV e um filtro que devolve uma linha ----------
-def l11(per, cor, setor, faixa, col="m", div="p"):
-    d = tab("L11_faixas.csv")
+def periodo(per, cor, setor, faixa, col="m", div="p"):
+    d = tab("derretimento_periodo_faixas.csv")
     return _um(d[(d.periodo == per) & (d.correcao == cor) & (d["div"] == div) & (d.setor == setor) & (d.faixa == faixa)], col)
 
 
-def l11d(par, cor, setor, faixa, col="delta", div="p"):
-    d = tab("L11_delta.csv")
+def periodo_delta(par, cor, setor, faixa, col="delta", div="p"):
+    d = tab("derretimento_periodo_delta.csv")
     return _um(d[(d.par == par) & (d.correcao == cor) & (d["div"] == div) & (d.setor == setor) & (d.faixa == faixa)], col)
 
 
-def l11o(col):
-    return _um(tab("L11_origem.csv"), col)
+def periodo_origem(col):
+    return _um(tab("derretimento_periodo_origem.csv"), col)
 
 
-def l9(cor, setor, faixa, col="m", dur=2.0):
-    d = tab("L9_faixas.csv")
+def travessia(cor, setor, faixa, col="m", dur=2.0):
+    d = tab("travessia_linha_faixas.csv")
     return _um(d[(d.duracao_min == dur) & (d.correcao == cor) & (d.setor == setor) & (d.faixa == faixa)], col)
 
 
-def l9z(cor, setor, col="m_0_5", dur=2.0):
-    d = tab("L9_0a5km.csv")
+def travessia_0a5(cor, setor, col="m_0_5", dur=2.0):
+    d = tab("travessia_linha_0a5km.csv")
     return _um(d[(d.duracao_min == dur) & (d.correcao == cor) & (d.setor == setor)], col)
 
 
-def l5c(cor, div, reg, faixa, col):
-    d = tab("L5c_delta.csv")
+def origem_delta(cor, div, reg, faixa, col):
+    d = tab("origem_periodo_delta.csv")
     return _um(d[(d.correcao == cor) & (d.divergencia == div) & (d.regiao == reg) & (d.faixa == faixa)], col)
 
 
-def l5cf(per, cor, div, reg, faixa, col):
-    d = tab("L5c_faixas.csv")
+def origem_faixas(per, cor, div, reg, faixa, col):
+    d = tab("origem_periodo_faixas.csv")
     return _um(d[(d.periodo == per) & (d.correcao == cor) & (d.divergencia == div) & (d.regiao == reg) & (d.faixa == faixa)], col)
 
 
-def l5(versao, faixa, col):
-    d = tab("L5_faixas_lingua_sensibilidade.csv")
+def lingua_sens(versao, faixa, col):
+    d = tab("derretimento_faixas_lingua_sensibilidade.csv")
     return _um(d[(d.versao == versao) & (d.faixa == faixa)], col)
 
 
-def l5t(faixa, col):
-    return _um(tab("L5_faixas_total_lingua.csv").query("faixa == @faixa"), col)
+def lingua_total(faixa, col):
+    return _um(tab("derretimento_faixas_total_lingua.csv").query("faixa == @faixa"), col)
 
 
-def l5b(per, faixa, col="m_media"):
-    d = tab("L5b_periodos_lingua.csv")
+def lingua_periodos(per, faixa, col="m_media"):
+    d = tab("derretimento_periodos_lingua.csv")
     return _um(d[(d.periodo == per) & (d.faixa == faixa)], col)
 
 
-def l8c(setor, cor, col):
-    d = tab("L8_caixa.csv")
+def alt_caixa(setor, cor, col):
+    d = tab("metodos_alternativos_caixa.csv")
     return _um(d[(d.setor == setor) & (d.correcao == cor)], col)
 
 
-def l8k(per, cor, col):
-    d = tab("L8_curva.csv")
+def alt_curva(per, cor, col):
+    d = tab("metodos_alternativos_curva.csv")
     return _um(d[(d.periodo == per) & (d.correcao == cor)], col)
 
 
-def l8d(cor, par, col):
-    d = tab("L8_curva_delta.csv")
+def alt_curva_delta(cor, par, col):
+    d = tab("metodos_alternativos_curva_delta.csv")
     return _um(d[(d.correcao == cor) & (d.parametro == par)], col)
 
 
-def l2(F, L, col):
-    d = tab("L2_resumo.csv")
+def mascara(F, L, col):
+    d = tab("mascara_coerente_resumo.csv")
     return _um(d[(d.F == F) & (d.L == L)], col)
 
 
-def l2c(ciclo, col, F=15.0, L=3000.0):
-    d = tab("L2_conferencia.csv")
+def mascara_conf(ciclo, col, F=15.0, L=3000.0):
+    d = tab("mascara_coerente_conferencia.csv")
     return _um(d[(d.F == F) & (d.L == L) & (d.cycle == ciclo)], col)
 
 
-def l3(faixa, col):
-    return _um(tab("L3_validacao.csv").query("faixa == @faixa"), col)
+def hidro(faixa, col):
+    return _um(tab("erro_hidrostatico_validacao.csv").query("faixa == @faixa"), col)
 
 
-def l3b(faixa, col):
-    return _um(tab("L3b_validacao.csv").query("faixa == @faixa"), col)
+def hidro_coerente(faixa, col):
+    return _um(tab("erro_hidrostatico_coerente_validacao.csv").query("faixa == @faixa"), col)
 
 
-def l10(chave):
-    d = tab("L10_consistencia.csv")
+def consistencia(chave):
+    d = tab("base_espessura_consistencia.csv")
     v = _um(d[d.iloc[:, 0] == chave], "valor")
     try:
         return float(v)
@@ -158,27 +157,27 @@ def l10(chave):
         return v == "True"
 
 
-def l10l(setor, ano, col):
-    d = tab("L10_linha_composta.csv")
+def linha_composta(setor, ano, col):
+    d = tab("base_espessura_linha_composta.csv")
     return _um(d[(d.setor == setor) & (d.ano == ano)], col)
 
 
-def l10l_rng(setor, col, fn):
-    d = tab("L10_linha_composta.csv")
+def linha_composta_faixa(setor, col, fn):
+    d = tab("base_espessura_linha_composta.csv")
     return getattr(d[d.setor == setor][col], fn)()
 
 
-def t1(col, fn="mean"):
-    return getattr(tab("L13_T1_area.csv")[col], fn)()
+def area_caixa(col, fn="mean"):
+    return getattr(tab("caixa_fluxo_area.csv")[col], fn)()
 
 
 def cx(caixa, col):
-    d = tab("L13/caixa_resumo_L13.csv")
+    d = tab("caixa_fluxo/caixa_resumo.csv")
     return _um(d[d.caixa == caixa], col)
 
 
 def anual(caixa, col):
-    d = tab("L13/caixa_balanco_anual_L13.csv")
+    d = tab("caixa_fluxo/caixa_balanco_anual.csv")
     return d[(d.caixa == caixa) & (d.boot == "central")][col].mean()
 
 
@@ -188,23 +187,23 @@ def mpa(gt, area_km2):
 
 
 def caixa_medida():
-    return mpa(l8c("tronco", "com", "M_b_Gta"), t1("area_flut_km2"))
+    return mpa(alt_caixa("tronco", "com", "M_b_Gta"), area_caixa("area_flut_km2"))
 
 
 def caixa_medida_sig():
-    return mpa(l8c("tronco", "com", "sig_M_b"), t1("area_flut_km2"))
+    return mpa(alt_caixa("tronco", "com", "sig_M_b"), area_caixa("area_flut_km2"))
 
 
 def caixa_bm():
-    return mpa(cx("RM5_tronco", "M_b"), t1("area_flut_km2"))
+    return mpa(cx("RM5_tronco", "M_b"), area_caixa("area_flut_km2"))
 
 
 def caixa_bm_sig():
-    return mpa(cx("RM5_tronco", "s_M_b_corr"), t1("area_flut_km2"))
+    return mpa(cx("RM5_tronco", "s_M_b_corr"), area_caixa("area_flut_km2"))
 
 
 def r5(x):
-    """Arredonda a múltiplos de 5 (espessuras do L9 no pré-registro)."""
+    """Arredonda a múltiplos de 5 (espessuras da travessia da linha)."""
     return round(x / 5.0) * 5.0
 
 
@@ -220,12 +219,7 @@ def n_metades():
 
 
 _NOMES_PERMITIDOS = {
-    "tab": tab, "fig": fig, "l11": l11, "l11d": l11d, "l11o": l11o, "l9": l9, "l9z": l9z, "l5c": l5c,
-    "l5cf": l5cf, "l5": l5, "l5t": l5t, "l5b": l5b, "l8c": l8c, "l8k": l8k, "l8d": l8d, "l2": l2,
-    "l2c": l2c, "l3": l3, "l3b": l3b, "l10": l10, "l10l": l10l, "l10l_rng": l10l_rng, "t1": t1, "cx": cx,
-    "anual": anual, "mpa": mpa, "caixa_medida": caixa_medida, "caixa_medida_sig": caixa_medida_sig,
-    "caixa_bm": caixa_bm, "caixa_bm_sig": caixa_bm_sig, "r5": r5, "corr_metades": corr_metades,
-    "n_metades": n_metades, "math": math, "K": RHO_W / (RHO_W - RHO_I),
+    "tab": tab, "fig": fig, "periodo": periodo, "periodo_delta": periodo_delta, "periodo_origem": periodo_origem, "travessia": travessia, "travessia_0a5": travessia_0a5, "origem_delta": origem_delta, "origem_faixas": origem_faixas, "lingua_sens": lingua_sens, "lingua_total": lingua_total, "lingua_periodos": lingua_periodos, "alt_caixa": alt_caixa, "alt_curva": alt_curva, "alt_curva_delta": alt_curva_delta, "mascara": mascara, "mascara_conf": mascara_conf, "hidro": hidro, "hidro_coerente": hidro_coerente, "consistencia": consistencia, "linha_composta": linha_composta, "linha_composta_faixa": linha_composta_faixa, "area_caixa": area_caixa, "cx": cx, "anual": anual, "mpa": mpa, "caixa_medida": caixa_medida, "caixa_medida_sig": caixa_medida_sig, "caixa_bm": caixa_bm, "caixa_bm_sig": caixa_bm_sig, "r5": r5, "corr_metades": corr_metades, "n_metades": n_metades, "math": math, "K": RHO_W / (RHO_W - RHO_I),
 }
 _BUILTINS = {n: getattr(builtins, n) for n in ("abs", "float", "int", "round", "tuple", "bool", "len", "sum", "min", "max", "all")}
 
@@ -268,5 +262,5 @@ def test_numero_do_texto_bate_com_tabela(ident, arquivo, trecho, calculo, espera
 def test_ids_unicos_e_arquivos_no_escopo():
     ids = [p.values[0] for p in AFIRMACOES]
     assert len(ids) == len(set(ids))
-    escopo = {"README.md", "docs/relatorio/relatorio.tex", "docs/metodos/metodos.md", "docs/PRE_REGISTRO.md"}
+    escopo = {"README.md", "docs/relatorio/relatorio.tex", "docs/metodos/metodos.md"}
     assert {p.values[1] for p in AFIRMACOES} <= escopo

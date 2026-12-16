@@ -4,9 +4,9 @@
 compartilhados:
   PASSO: 100.0    # m, média dos pontos de radar ao longo do voo (avaliar_erro_hidrostatico, ..._coerente)
 
-avaliar_erro_hidrostatico_coerente:    # gelo coerente (L03b)
+avaliar_erro_hidrostatico_coerente:    # gelo coerente
   F_MIN: 15.0     # m, bordo livre mínimo de um ponto espesso
   L_MIN: 3000.0   # m, comprimento mínimo de um trecho coerente
   GAP_K: 3        # passos de PASSO: buraco <= 300 m dentro do trecho
 
-avaliar_erro_hidrostatico:             # todos os pontos (L03)
+avaliar_erro_hidrostatico:             # todos os pontos

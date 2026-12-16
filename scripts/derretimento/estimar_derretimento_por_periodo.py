@@ -1,19 +1,18 @@
-"""Derretimento lagrangiano por período, 2019-2026, e mudança detectável entre períodos (etapa L11).
+"""Derretimento lagrangiano por período, 2019-2026, e mudança detectável entre períodos.
 
-Base L10 (2019,0-2026,72; ITS_LIVE 2019-2025). Origem no início de cada período: apoiada (d < 0
+Base de espessura (2019,0-2026,72; ITS_LIVE 2019-2025). Origem no início de cada período: apoiada (d < 0
 até 30 km, linha composta daquele ano) ou numa célula coerente ligada ao gelo apoiado. Só os
-segmentos flutuantes entram no ajuste de Meng (n >= 30, duração >= 2 anos, sigma(a6) <= 0,5,
+segmentos flutuantes entram no ajuste de superfície (n >= 30, duração >= 2 anos, sigma(a6) <= 0,5,
 corte de 15 m / 3 sigma). m = SMB/rho_i - K a6 - <K h_eq div v>, com div v da média do período
 ("p") e de 2019-25 ("f"). sigma por jackknife em grupos de RGT, pareado entre períodos.
 
-A distância à linha é a da linha composta (erro A10; geometria.linha_aterramento.distancia_composta)
-e a velocidade é a de 2019-2025 (forcantes.velocidade.usar_velocidade), como antes da reorganização,
-quando L11 trocava essas duas funções em L05 e no módulo de Meng.
+A distância à linha é a da linha composta (geometria.linha_aterramento.distancia_composta) e a
+velocidade é a de 2019-2025 (forcantes.velocidade.usar_velocidade, que troca o campo do núcleo
+lagrangiano no início da execução).
 
-Entradas: <lingua_data>/interim/L10_segmentos.parquet, L10_celulas.parquet (etapa L10),
-          L2_celulas.parquet (etapa L02); <project>/data/interim/caixa/geometria.nc
-Saídas:   <lingua_data>/interim/L11_*; outputs/tables/L11_origem.csv, L11_faixas.csv, L11_delta.csv
-Critérios: docs/PRE_REGISTRO.md, fase 3
+Entradas: <lingua_data>/interim/base_espessura_segmentos.parquet, base_espessura_celulas.parquet,
+          mascara_coerente_celulas.parquet; <project>/data/interim/caixa/geometria.nc
+Saídas:   <lingua_data>/interim/derretimento_periodo_*; outputs/tables/derretimento_periodo_origem.csv, derretimento_periodo_faixas.csv, derretimento_periodo_delta.csv
 
 Uso (da raiz do repositório):
     python scripts/derretimento/estimar_derretimento_por_periodo.py
@@ -24,7 +23,7 @@ import numpy as np
 import pandas as pd
 
 from derretimento_basal import caminhos
-from derretimento_basal import metodo_meng2025 as meng
+from derretimento_basal import nucleo_lagrangiano as nucleo
 from derretimento_basal.config import parametros
 from derretimento_basal.constantes import K, RHO_I
 from derretimento_basal.derretimento.lagrangiano import advectar_em_blocos, ajuste_plano_duracao
@@ -49,18 +48,18 @@ def div_grade(anos):
     pts = np.c_[GY.ravel(), GX.ravel()]
     vx = RegularGridInterpolator((Y, X), VX.mean(0), bounds_error=False)(pts).reshape(GX.shape)
     vy = RegularGridInterpolator((Y, X), VY.mean(0), bounds_error=False)(pts).reshape(GX.shape)
-    return meng.div_plano(vx, vy, CEL)
+    return nucleo.div_plano(vx, vy, CEL)
 
 
 def smb_media(xc, yc, t0, t1):
     """SMB médio (m gelo/a) em [t0, t1): RACMO 2019–22, GEMB + viés (RACMO−GEMB 2019–22) depois; 2026 → 2025."""
     import xarray as xr
-    t_s, smb_r, _, _, vies = meng.smb_e_firn(xc, yc)
-    g = xr.open_dataset(meng.GEMB)
+    t_s, smb_r, _, _, vies = nucleo.smb_e_firn(xc, yc)
+    g = xr.open_dataset(nucleo.GEMB)
     gxx, gyy = np.meshgrid(g.x.values, g.y.values)
     A = g.accum_SMB.values.reshape(len(g.time), -1)
     okg = np.isfinite(A).all(0)
-    ig, wg = meng._idw(gxx.ravel()[okg], gyy.ravel()[okg], xc, yc)
+    ig, wg = nucleo._idw(gxx.ravel()[okg], gyy.ravel()[okg], xc, yc)
     acc = (A[:, okg][:, ig] * wg[None]).sum(-1)
     t_g = g.time.values
     tm = 0.5 * (t_g[1:] + t_g[:-1])
@@ -97,10 +96,10 @@ def celulas_ligadas(G, t_ref, ano_gl):
 
 
 def celulas_icelines(t_ref, shape):
-    """Regra do L2 (L11-0 reprovou a sem frente): célula coerente a montante da frente IceLines em algum ciclo
-    a ±0,5 a de t_ref (como derretimento.origem.origem_coerente). 'tem' marca as células que o L2 cobre (faltam as faixas A9)."""
-    L2c = pd.read_parquet(INT / "L2_celulas.parquet", columns=["cycle", "t", "i", "j", "lado", "cls_F15_L3"])
-    q = L2c[(L2c.t >= t_ref - 0.5) & (L2c.t < t_ref + 0.5)]
+    """Regra da máscara coerente (a regra sem frente reprova): célula coerente a montante da frente IceLines em algum ciclo
+    a ±0,5 a de t_ref (como derretimento.origem.origem_coerente). 'tem' marca as células que a máscara cobre (faltam as faixas leste e oeste)."""
+    masc = pd.read_parquet(INT / "mascara_coerente_celulas.parquet", columns=["cycle", "t", "i", "j", "lado", "cls_F15_L3"])
+    q = masc[(masc.t >= t_ref - 0.5) & (masc.t < t_ref + 0.5)]
     q = q[(q.i >= 0) & (q.i < shape[1]) & (q.j >= 0) & (q.j < shape[0])]
     tem = np.zeros(shape, bool)
     ok = np.zeros(shape, bool)
@@ -111,9 +110,9 @@ def celulas_icelines(t_ref, shape):
 
 
 def validar_regra(G):
-    """L11-0: regra sem frente × regra IceLines do L2 (ciclos 2–3) nas células coerentes."""
-    L2c = pd.read_parquet(INT / "L2_celulas.parquet")
-    q = L2c[L2c.cycle.isin([2, 3])]
+    """Conferência da origem: regra sem frente × regra IceLines da máscara (ciclos 2–3) nas células coerentes."""
+    masc = pd.read_parquet(INT / "mascara_coerente_celulas.parquet")
+    q = masc[masc.cycle.isin([2, 3])]
     q = q.groupby(["i", "j"]).agg(lado=("lado", lambda s: (s == "montante").mean()),
                                   coe=("cls_F15_L3", lambda s: (s == "coerente").mean())).reset_index()
     q = q[q.coe >= 0.5]
@@ -121,13 +120,13 @@ def validar_regra(G):
     q["nova"] = lig[q.j, q.i]
     q["ice"] = q.lado >= 0.5
     conc = float((q.nova == q.ice).mean())
-    print(f"L11-0: concordância regra nova × IceLines em {len(q)} células coerentes 2019: {conc:.1%} "
+    print(f"origem: concordância regra nova × IceLines em {len(q)} células coerentes 2019: {conc:.1%} "
           f"(só nova {int((q.nova & ~q.ice).sum())}, só IceLines {int((~q.nova & q.ice).sum())})", flush=True)
     return conc, len(q)
 
 
 def segmentos_periodo(nome, p, P, G, vel):
-    f = INT / f"L11_seg_{nome}.parquet"
+    f = INT / f"derretimento_periodo_seg_{nome}.parquet"
     if f.is_file():
         return pd.read_parquet(f)
     S = P[(P.t >= p["t0"]) & (P.t < p["t1"]) & (P.d >= 0)].reset_index(drop=True)
@@ -136,7 +135,7 @@ def segmentos_periodo(nome, p, P, G, vel):
     dref = distancia_composta(pd.DataFrame(dict(x=S.xr.values, y=S.yr.values, t=np.full(len(S), ano + 0.5))))
     lig, _ = celulas_ligadas(G, p["t0"], ano)
     tem, ok_ice = celulas_icelines(p["t0"], lig.shape)
-    lig = np.where(tem, ok_ice, lig)                 # IceLines onde o L2 cobre; regra sem frente nas faixas A9
+    lig = np.where(tem, ok_ice, lig)                 # IceLines onde a máscara cobre; regra sem frente nas faixas leste e oeste
     i = ((S.xr - BOX[0]) // CEL).astype(int).to_numpy()
     j = ((S.yr - BOX[2]) // CEL).astype(int).to_numpy()
     dentro = (i >= 0) & (i < lig.shape[1]) & (j >= 0) & (j < lig.shape[0])
@@ -203,12 +202,12 @@ def main() -> int:
     usar_velocidade()            # velocidade 2019-2025 em todo o processo (advecção, sinal de d)
     import xarray as xr
     from scipy.interpolate import NearestNDInterpolator
-    P = pd.read_parquet(INT / "L10_segmentos.parquet",
+    P = pd.read_parquet(INT / "base_espessura_segmentos.parquet",
                         columns=["x", "y", "t", "rgt", "cycle", "beam", "fb", "fac", "fac_g", "corr", "h_eq", "d"])
-    G = pd.read_parquet(INT / "L10_celulas.parquet")
+    G = pd.read_parquet(INT / "base_espessura_celulas.parquet")
     conc, ncel = validar_regra(G)
-    pd.DataFrame([dict(concordancia=conc, n_celulas=ncel, passa=conc >= 0.9)]).to_csv(TAB / "L11_origem.csv", index=False)
-    vel = meng.Velocidade("linear")
+    pd.DataFrame([dict(concordancia=conc, n_celulas=ncel, passa=conc >= 0.9)]).to_csv(TAB / "derretimento_periodo_origem.csv", index=False)
+    vel = nucleo.Velocidade("linear")
     geo = xr.open_dataset(caminhos.PROJECT / "data" / "interim" / "caixa" / "geometria.nc")
     X, Y = np.meshgrid(geo.x.values, geo.y.values)
     okg = np.isfinite(geo.d_uni.values)
@@ -230,7 +229,7 @@ def main() -> int:
         smb = dict(zip(zip(GX.ravel(), GY.ravel()), smb_media(GX.ravel(), GY.ravel(), p["t0"], p["t1"])))
         for var, hcol, grupos in (("com", "h_eq", range(-1, G_JK)), ("sem", "h_sem", range(-1, G_JK)), ("facg", "h_facg", [-1])):
             for g in grupos:
-                f = INT / f"L11_cel_{nome}_{var}_g{g}.csv"
+                f = INT / f"derretimento_periodo_cel_{nome}_{var}_g{g}.csv"
                 if f.is_file():
                     C = pd.read_csv(f)
                 else:
@@ -259,7 +258,7 @@ def main() -> int:
                                    sig_jk=jk(reps[k]) if reps[k] else np.nan))
     F = pd.DataFrame(linhas)
     F["medida"] = (F.n_cel >= 10) & (F.sig_jk < 0.5 * F.m.abs())
-    F.to_csv(TAB / "L11_faixas.csv", index=False)
+    F.to_csv(TAB / "derretimento_periodo_faixas.csv", index=False)
     # ---------------- Δ entre períodos (pareado por grupo)
     D = []
     for a, b_ in (("p1", "p2"), ("p2", "p3"), ("p1", "p3")):
@@ -283,7 +282,7 @@ def main() -> int:
     sinal = D.groupby(chave).delta.agg(lambda v: np.all(v > 0) or np.all(v < 0)).rename("sinal_robusto")
     D = D.merge(sinal, on=chave)
     D["detectada"] = (D.z.abs() > 2) & D.sinal_robusto
-    D.to_csv(TAB / "L11_delta.csv", index=False)
+    D.to_csv(TAB / "derretimento_periodo_delta.csv", index=False)
     pd.set_option("display.width", 250)
     print(F[(F.correcao == "com") & (F.div == "p")].round(1).to_string(index=False))
     print(D[(D.correcao == "com") & (D.div == "p")].round(1).to_string(index=False))

@@ -1,12 +1,11 @@
-"""Base ATL06 r007 da caixa da língua, 2018-2026, com variáveis de rugosidade (etapa L06a).
+"""Base ATL06 r007 da caixa da língua, 2018-2026, com variáveis de rugosidade.
 
 Lê os grânulos ATL06 já extraídos no irmão (não baixa nada). Bordo livre
 fb = h_li - tide_ocean - dac - geoid_h - MDT (MDT = -1,65 m). Valores de preenchimento viram NaN;
 quality 0 e 1 ficam, com a marca.
 
 Entradas: <project>/data/atl06_plataforma/granulos/*/ATL06_*.parquet
-Saídas:   <lingua_data>/interim/L6a_atl06.parquet
-Critérios: docs/PRE_REGISTRO.md, fase 2
+Saídas:   <lingua_data>/interim/base_atl06.parquet
 
 Uso (da raiz do repositório):
     python scripts/preparo/montar_base_atl06.py
@@ -48,7 +47,7 @@ def main() -> int:
             print(f"  {k}/{len(fs)}", flush=True)
     P = pd.concat(partes, ignore_index=True)
     P["granulo"] = P.granulo.astype("category")
-    P.to_parquet(caminhos.INTERIM / "L6a_atl06.parquet", index=False)
+    P.to_parquet(caminhos.INTERIM / "base_atl06.parquet", index=False)
     print(f"{len(P)} segmentos; {P.rgt.nunique()} RGT; ciclos {P.cycle.min()}–{P.cycle.max()}; "
           f"t {P.t.min():.2f}–{P.t.max():.2f}; quality 1: {(P.quality == 1).mean():.1%}; fb NaN {P.fb.isna().mean():.1%}")
     return 0

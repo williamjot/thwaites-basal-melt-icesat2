@@ -3,12 +3,12 @@
 Duas versões, com o mesmo esquema (transformada de distância numa grade de 100 m e sinal dado pela
 velocidade média: positivo quando o vetor linha -> ponto aponta no sentido do fluxo):
 
-- `distancia_por_ano`: linha InSAR do mesmo ano do segmento (L04/L05; antes em L05);
+- `distancia_por_ano`: linha InSAR do mesmo ano do segmento;
 - `distancia_composta`: linha composta do ano, completada com pixels dos anos vizinhos a mais de
-  BUF_GL da linha já montada (erro A10; L10 e L11; antes em L10).
+  BUF_GL da linha já montada (usada pela base de espessura e pelo derretimento por período).
 
-A velocidade vem de `metodo_meng2025._vel_campos`, lida no momento da chamada: depois de
-`forcantes.velocidade.usar_velocidade()` ela é a de 2019-2025 (como em L10 e L11).
+A velocidade vem de `nucleo_lagrangiano._vel_campos`, lida no momento da chamada: depois de
+`forcantes.velocidade.usar_velocidade()` ela é a de 2019-2025.
 """
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ import numpy as np
 import pandas as pd
 
 from derretimento_basal import caminhos
-from derretimento_basal import metodo_meng2025 as meng
+from derretimento_basal import nucleo_lagrangiano as nucleo
 from derretimento_basal.geometria.dominio import BOX
 
 GL_INSAR = caminhos.WORKSPACE / "data" / "grounding" / "processed" / "InSAR_GL_ASE_v02.1.gpkg"
@@ -40,7 +40,7 @@ def distancia_por_ano(P: pd.DataFrame) -> np.ndarray:
     gl = gl[gl.intersects(shapely.box(B[0], B[2], B[1], B[3]))]
     nx, ny = int((B[1] - B[0]) / GRID_D), int((B[3] - B[2]) / GRID_D)
     tr = Affine(GRID_D, 0, B[0], 0, GRID_D, B[2])
-    X, Y, VX, VY, _ = meng._vel_campos()
+    X, Y, VX, VY, _ = nucleo._vel_campos()
     ivx = RegularGridInterpolator((Y, X), VX.mean(0), bounds_error=False)
     ivy = RegularGridInterpolator((Y, X), VY.mean(0), bounds_error=False)
     out = np.full(len(P), np.nan)
@@ -72,12 +72,12 @@ def _grade_gl():
 
 def linhas_compostas():
     """Raster (100 m) da linha por ano: pixels do ano a + pixels dos anos vizinhos (ordem de |b − a|)
-    a mais de 5 km da linha já montada (erro A10). Composição em raster: a vetorial estoura a memória."""
+    a mais de 5 km da linha já montada. Composição em raster: a vetorial estoura a memória."""
     import geopandas as gpd
     import rasterio.features as rf
     import shapely
     from scipy import ndimage as ndi
-    fc = caminhos.INTERIM / "L10_linhas_compostas.npz"
+    fc = caminhos.INTERIM / "base_espessura_linhas_compostas.npz"
     if fc.is_file():
         z = np.load(fc)
         return {int(k): z[k] for k in z.files}
@@ -116,7 +116,7 @@ def distancia_composta(P: pd.DataFrame) -> np.ndarray:
         _LC["lc"] = linhas_compostas()
     lc = _LC["lc"]
     B, nx, ny, tr, GD = _grade_gl()
-    X, Y, VX, VY, _ = meng._vel_campos()
+    X, Y, VX, VY, _ = nucleo._vel_campos()
     ivx = RegularGridInterpolator((Y, X), VX.mean(0), bounds_error=False)
     ivy = RegularGridInterpolator((Y, X), VY.mean(0), bounds_error=False)
     out = np.full(len(P), np.nan)

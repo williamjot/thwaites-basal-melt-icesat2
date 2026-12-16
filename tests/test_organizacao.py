@@ -17,7 +17,6 @@ SCRIPTS = sorted(p for g in PASTAS for p in ROOT.glob(g))
 OUTROS = sorted(ROOT.glob("figuras/relatorio/*.py")) + [ROOT / "scripts" / "marcar_etapas_feitas.py"]
 PACOTE = sorted(ROOT.glob("src/derretimento_basal/**/*.py"))
 SNAKEFILE = (ROOT / "Snakefile").read_text(encoding="utf-8")
-MAPA = (ROOT / "docs" / "MAPA_ETAPAS.md").read_text(encoding="utf-8")
 
 
 def _rel(p):
@@ -66,7 +65,7 @@ def test_biblioteca_compila_e_nao_importa_scripts(f):
     assert "sys.path.insert" not in s
 
 
-COPIAS = {"metodo_meng2025.py", "caixa_aterramento.py", "massa_firn_gia.py", "massa_entrada_saida.py"}
+COPIAS = {"nucleo_lagrangiano.py", "caixa_aterramento.py", "massa_firn_gia.py", "massa_entrada_saida.py"}
 
 
 def test_biblioteca_nao_calcula_a_raiz_pela_profundidade():
@@ -86,24 +85,7 @@ def test_nenhum_codigo_importa_o_irmao():
             if isinstance(no, ast.Import):
                 assert not any(a.name.startswith("thwaites_dyn") for a in no.names), p.name
         assert "load_external" not in texto, p.name
-        assert "40_meng_replica" not in texto and "28b_caixa_aterramento" not in texto, p.name
-
-
-# ----------------------------------------------------------------------------- mapa das etapas
-LINHAS_MAPA = re.findall(r"^\| `(L\d+[a-z]?)` \|.*?\| `(\w+\.py)` \| `([\w/]+/)` \|", MAPA, flags=re.M)
-
-
-def test_mapa_das_etapas_lista_todos():
-    no_mapa = {pasta + nome for _, nome, pasta in LINHAS_MAPA}
-    assert no_mapa == {_rel(f) for f in SCRIPTS}
-
-
-def test_identificadores_do_mapa_sao_unicos_e_estao_no_snakefile():
-    ids = [i for i, _, _ in LINHAS_MAPA]
-    assert len(ids) == len(set(ids))
-    for i, nome, pasta in LINHAS_MAPA:
-        linha = next(ln for ln in SNAKEFILE.splitlines() if f'"{pasta}{nome}"' in ln)
-        assert linha.rstrip().endswith(f"# {i}") or f"# {i}" in linha, (i, nome)
+        assert "28b_caixa_aterramento" not in texto, p.name
 
 
 # ----------------------------------------------------------------------------- Snakefile

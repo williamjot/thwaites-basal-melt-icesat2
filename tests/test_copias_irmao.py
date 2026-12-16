@@ -20,8 +20,8 @@ LINHAS = list(csv.DictReader(open(REPO / "tests" / "hashes_ast_origem.csv", enco
 
 def test_tabela_nao_vazia_e_com_todas_as_funcoes():
     nomes = {(l["modulo_copia"], l["nome"]) for l in LINHAS}
-    for par in [("metodo_meng2025.py", "ajuste_plano"), ("metodo_meng2025.py", "div_plano"),
-                ("metodo_meng2025.py", "smb_e_firn"), ("metodo_meng2025.py", "Velocidade"),
+    for par in [("nucleo_lagrangiano.py", "ajuste_plano"), ("nucleo_lagrangiano.py", "div_plano"),
+                ("nucleo_lagrangiano.py", "smb_e_firn"), ("nucleo_lagrangiano.py", "Velocidade"),
                 ("caixa_aterramento.py", "balanco"), ("massa_firn_gia.py", "fac_nas_celulas"),
                 ("massa_entrada_saida.py", "k_s1")]:
         assert par in nomes, par

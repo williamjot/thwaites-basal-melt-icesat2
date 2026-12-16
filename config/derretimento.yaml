@@ -5,11 +5,11 @@ compartilhados:
   G_JK: 5     # grupos de RGT do jackknife (rgt mod G_JK)
   FX: [[0, 1], [1, 2], [2, 3], [3, 5], [5, 8], [8, 12], [12, 20]]   # faixas finas de distância (km); cruzar_linha_aterramento, estimar_derretimento_por_periodo
 
-estimar_derretimento_origem_periodo:   # origem no início do período (L05c)
+estimar_derretimento_origem_periodo:   # origem no início do período
 
-cruzar_linha_aterramento:              # parcelas que cruzam a linha (L09)
+cruzar_linha_aterramento:              # parcelas que cruzam a linha
 
-estimar_derretimento_por_periodo:      # períodos 2019-2026 (L11)
+estimar_derretimento_por_periodo:      # períodos 2019-2026
   # t0, t1: limites do período; div: anos da velocidade média da divergência; span: duração mínima do ajuste (anos)
   PER:
     p1: {t0: 2019.0, t1: 2021.5, div: [2019, 2020, 2021], span: 2.0}

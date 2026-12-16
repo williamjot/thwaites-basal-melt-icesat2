@@ -7,7 +7,7 @@ casados,2682293
 mediana_abs_dfb,2.2888183579539145e-06
 mediana_abs_dfac,4.813585299245915e-07
 mediana_abs_dheq,2.305154755077865e-06
-L10_1_passa,False
+consistencia_passa,False
 desloc_x19_mediana_m,4.043503619883271
 desloc_x19_p95_m,116.64027122103082
-L10_2_recalcular_L9,False
+recalcular_travessia,False

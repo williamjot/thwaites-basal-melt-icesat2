@@ -3,12 +3,12 @@
 Não refaz nenhuma análise: só lê outputs/tables e outputs/figures/dados e desenha.
 Saídas: outputs/figures/relatorio/rel_*.pdf (e cópia em docs/relatorio/figuras/).
 
-  rel_mascara_sensibilidade  L02: área coerente e ciclos aprovados por (F, L)
-  rel_hidrostatica_radar     L03/L03b: H hidrostática - H radar contra a distância; validação por faixa
-  rel_mapas_celulas          L05: mapas de m, -DH/Dt e -H div v; metades de RGT (pares x ímpares)
-  rel_balanco_faixas         L09: derretimento e seus termos por faixa, tronco e TEIS
-  rel_deteccao_mudancas      L11: diferenças entre períodos com 2 sigma, detectadas em destaque
-  rel_caixa_L13              L13: M_b anual das sub-caixas e área flutuante por ano
+  rel_mascara_sensibilidade  máscara: área coerente e ciclos aprovados por (F, L)
+  rel_hidrostatica_radar     hidrostática: H hidrostática - H radar contra a distância; validação por faixa
+  rel_mapas_celulas          língua: mapas de m, -DH/Dt e -H div v; metades de RGT (pares x ímpares)
+  rel_balanco_faixas         travessia: derretimento e seus termos por faixa, tronco e TEIS
+  rel_deteccao_mudancas      períodos: diferenças entre períodos com 2 sigma, detectadas em destaque
+  rel_caixa_fluxo            caixa: M_b anual das sub-caixas e área flutuante por ano
 
 Uso (da raiz do repositório):
     python figuras/relatorio/desenhar_figuras_relatorio.py
@@ -43,9 +43,9 @@ def rotulo(ax, letra):
     ax.text(-0.12, 1.04, letra, transform=ax.transAxes, fontweight="bold", fontsize=10)
 
 
-# ---------------------------------------------------------------- L02
+# ---------------------------------------------------------------- máscara coerente
 def mascara():
-    t = pd.read_csv(TAB / "L2_resumo.csv")
+    t = pd.read_csv(TAB / "mascara_coerente_resumo.csv")
     nomes = [f"F={f:.0f} m\nL={l/1000:.0f} km" for f, l in zip(t.F, t.L)]
     cor = ["tab:red" if (f == 15 and l == 3000) else "0.6" for f, l in zip(t.F, t.L)]
     fig, ax = plt.subplots(1, 2, figsize=(7.5, 2.8))
@@ -60,14 +60,14 @@ def mascara():
     salvar(fig, "rel_mascara_sensibilidade")
 
 
-# ---------------------------------------------------------------- L03 / L03b
+# ---------------------------------------------------------------- erro hidrostático
 def hidrostatica():
-    v1 = pd.read_csv(TAB / "L3_curva.csv")
-    v2 = pd.read_csv(TAB / "L3b_curva.csv")
-    val = pd.read_csv(TAB / "L3b_validacao.csv")
+    v1 = pd.read_csv(TAB / "erro_hidrostatico_curva.csv")
+    v2 = pd.read_csv(TAB / "erro_hidrostatico_coerente_curva.csv")
+    val = pd.read_csv(TAB / "erro_hidrostatico_coerente_validacao.csv")
     fig, ax = plt.subplots(1, 2, figsize=(8, 3), gridspec_kw={"width_ratios": [1.6, 1]})
-    ax[0].scatter(v1.b, v1["median"], s=v1["size"] * 4, color="0.6", label="L03 (todos os voos)")
-    ax[0].scatter(v2.b, v2["median"], s=v2["size"] * 4, color="tab:blue", label="L03b (só gelo coerente)")
+    ax[0].scatter(v1.b, v1["median"], s=v1["size"] * 4, color="0.6", label="todos os pontos")
+    ax[0].scatter(v2.b, v2["median"], s=v2["size"] * 4, color="tab:blue", label="só gelo coerente")
     ax[0].axhline(0, color="k", lw=0.6)
     ax[0].axvspan(-5, 3, color="0.9", zorder=0)
     ax[0].text(-1, ax[0].get_ylim()[1] * 0.9, "zona de flexão", ha="center", fontsize=7)
@@ -89,7 +89,7 @@ def hidrostatica():
     salvar(fig, "rel_hidrostatica_radar")
 
 
-# ---------------------------------------------------------------- L05 mapas por célula
+# ---------------------------------------------------------------- mapas por célula
 def mapas():
     c = pd.read_csv(FD / "lingua_celulas.csv")
     gl = pd.read_csv(FD / "lingua_gl2019.csv")
@@ -117,9 +117,9 @@ def mapas():
     salvar(fig, "rel_mapas_celulas")
 
 
-# ---------------------------------------------------------------- L09 balanço por faixa
+# ---------------------------------------------------------------- balanço por faixa
 def balanco():
-    t = pd.read_csv(TAB / "L9_faixas.csv")
+    t = pd.read_csv(TAB / "travessia_linha_faixas.csv")
     t = t[t.duracao_min == 2.0]
     fig, ax = plt.subplots(2, 2, figsize=(8, 5.5), sharex="col")
     for j, setor in enumerate(["tronco", "TEIS"]):
@@ -127,7 +127,7 @@ def balanco():
         sem = t[(t.setor == setor) & (t.correcao == "sem")].reset_index(drop=True)
         x = (com.d0 + com.d1) / 2
         a = ax[0, j]
-        a.errorbar(x - 0.15, com.m, com.sig_jk, fmt="o", color="tab:red", ms=4, capsize=2, label="com correção L03b")
+        a.errorbar(x - 0.15, com.m, com.sig_jk, fmt="o", color="tab:red", ms=4, capsize=2, label="com correção")
         a.errorbar(x + 0.15, sem.m, sem.sig_jk, fmt="s", color="0.5", ms=3, capsize=2, label="sem correção")
         a.axhline(0, color="k", lw=0.5)
         a.set(title=f"{setor}: derretimento por faixa (ajuste ≥ 2 anos)", ylabel="m (m/ano)")
@@ -148,9 +148,9 @@ def balanco():
     salvar(fig, "rel_balanco_faixas")
 
 
-# ---------------------------------------------------------------- L11 detecção
+# ---------------------------------------------------------------- detecção de mudança
 def deteccao():
-    d = pd.read_csv(TAB / "L11_delta.csv")
+    d = pd.read_csv(TAB / "derretimento_periodo_delta.csv")
     finas = ["0–1 km", "1–2 km", "2–3 km", "3–5 km", "5–8 km", "8–12 km", "12–20 km", "8–20 km", "0–20 km"]
     d = d[(d.correcao == "com") & (d["div"] == "p") & d.faixa.isin(finas)]
     cores = {"p2−p1": "tab:blue", "p3−p2": "tab:orange", "p3−p1": "tab:green"}
@@ -175,10 +175,10 @@ def deteccao():
     salvar(fig, "rel_deteccao_mudancas")
 
 
-# ---------------------------------------------------------------- L13 caixa
+# ---------------------------------------------------------------- caixa de fluxo
 def caixa():
-    b = pd.read_csv(TAB / "L13" / "caixa_balanco_anual_L13.csv")
-    t1 = pd.read_csv(TAB / "L13_T1_area.csv")
+    b = pd.read_csv(TAB / "caixa_fluxo" / "caixa_balanco_anual.csv")
+    t1 = pd.read_csv(TAB / "caixa_fluxo_area.csv")
     nomes = {"apoiada_tronco": "apoiada (−10 a −3 km)", "junto_RM5_tronco": "junto à linha (−3 a +5 km)",
              "RM5_tronco": "caixa inteira"}
     fig, ax = plt.subplots(1, 2, figsize=(8, 3))
@@ -191,13 +191,13 @@ def caixa():
     ax[1].axhline(t1.A_uni.iloc[0], color="tab:red", lw=1, label=f"área usada antes ({t1.A_uni.iloc[0]:.0f} km²)")
     ax[1].axhline(t1.area_flut_km2.mean(), color="k", ls="--", lw=0.8,
                   label=f"média {t1.area_flut_km2.mean():.0f} km² (f = {t1.area_flut_km2.mean()/t1.A_uni.iloc[0]:.2f})")
-    ax[1].set(xlabel="ano", ylabel="área (km²)", title="T1: área flutuante da caixa do tronco")
+    ax[1].set(xlabel="ano", ylabel="área (km²)", title="área flutuante da caixa do tronco")
     ax[1].set_ylim(0, t1.area_flut_km2.max() * 1.45)
     ax[1].legend(frameon=False, fontsize=7, loc="upper left")
     for a, l in zip(ax, "ab"):
         rotulo(a, l)
     fig.tight_layout()
-    salvar(fig, "rel_caixa_L13")
+    salvar(fig, "rel_caixa_fluxo")
 
 
 if __name__ == "__main__":

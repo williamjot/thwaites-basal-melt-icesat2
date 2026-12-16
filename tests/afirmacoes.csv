@@ -59,7 +59,7 @@ d_tr820_metodo311,docs/metodos/metodos.md,−32 ± 10,"periodo_delta('p3−p2','
 d_tr820_sig_metodo311,docs/metodos/metodos.md,−32 ± 10,"periodo_delta('p3−p2','com','tronco','8–20 km','sig_delta')",10,0,
 d_tr820_metodo362,docs/metodos/metodos.md,−32 ± 10,"periodo_delta('p3−p2','com','tronco','8–20 km')",-32,0,
 d_tr820_sig_metodo362,docs/metodos/metodos.md,−32 ± 10,"periodo_delta('p3−p2','com','tronco','8–20 km','sig_delta')",10,0,
-d_tr820_p3_medida,README.md,"Mudança detectada: tronco 8–20 km, 2024–26 menos 2021.5–24","bool(periodo('p3','com','tronco','8–20 km','medida'))",True,,"DIV-04: p3 do tronco 8–20 km tem medida=False (σ_jk 9,4 de 15,5 = 60 % > 50 %, critério L11-1)"
+d_tr820_p3_medida,README.md,"Mudança detectada: tronco 8–20 km, 2024–26 menos 2021.5–24","bool(periodo('p3','com','tronco','8–20 km','medida'))",True,,"DIV-04: p3 do tronco 8–20 km tem medida=False (σ_jk 9,4 de 15,5 = 60 % > 50 %, critério de medida do derretimento por período)"
 d_teis_README95,README.md,−6 ± 2,"periodo_delta('p2−p1','com','TEIS','0–20 km')",-6,0,
 d_teis_sig_README95,README.md,−6 ± 2,"periodo_delta('p2−p1','com','TEIS','0–20 km','sig_delta')",2,0,
 d_teis_relato27,docs/relatorio/relatorio.tex,a altura do ICESat-2 (ATL06) é converti,"periodo_delta('p2−p1','com','TEIS','0–20 km')",-6,0,
@@ -127,7 +127,7 @@ p12_sem_sig,docs/metodos/metodos.md,70 ± 10,"periodo('p12','sem','tronco','0–
 p3c_menos_io.tex298,docs/relatorio/relatorio.tex,"de uma janela mais curta (40\,\% menos c","100*(1 - periodo('p3c','com','tronco','0–5 km pond.','n_cel')/periodo('p3','com','tronco','0–5 km pond.','n_cel'))",40,-1,
 p3c_menos_dos.md322,docs/metodos/metodos.md,efeito da janela mais curta (40 %,"100*(1 - periodo('p3c','com','tronco','0–5 km pond.','n_cel')/periodo('p3','com','tronco','0–5 km pond.','n_cel'))",40,-1,
 periodo_0_conc_dos.md293,docs/metodos/metodos.md,"70,6 %",100*periodo_origem('concordancia'),70.6,1,
-caixa_conc_bm_total_met,docs/metodos/metodos.md,"cenários concordam com o lagrangiano (74 ± 7, 73 ± 11 e 84 ± 8)","abs(caixa_bm() - periodo('total','com','tronco','0–5 km pond.')) < caixa_bm_sig() + periodo('total','com','tronco','0–5 km pond.','sig_jk')",True,,"DIV-02: erro de texto contra o total: 64 ± 10 (BedMachine) contra 84 ± 8 (total) dá |dif| = 20,2 > 17,9, não concorda; o critério pré-registrado, contra o L9, passa (ver l13_conc_bm_l9)"
+caixa_conc_bm_total_met,docs/metodos/metodos.md,"cenários concordam com o lagrangiano (74 ± 7, 73 ± 11 e 84 ± 8)","abs(caixa_bm() - periodo('total','com','tronco','0–5 km pond.')) < caixa_bm_sig() + periodo('total','com','tronco','0–5 km pond.','sig_jk')",True,,"DIV-02: erro de texto contra o total: 64 ± 10 (BedMachine) contra 84 ± 8 (total) dá |dif| = 20,2 > 17,9, não concorda; o critério de concordância, contra a travessia da linha, passa"
 faixa_6487_io.tex322,docs/relatorio/relatorio.tex,"número do tronco fica em 64--87\,\ma{}.","max(caixa_medida(), travessia_0a5('com','tronco'), periodo('total','com','tronco','0–5 km pond.'), periodo('p12','com','tronco','0–5 km pond.'))",87,0,"DIV-01: limite superior 87 sem origem; o maior valor citado é 86,0 (caixa, porta medida)"
 faixa_6487_io.tex345,docs/relatorio/relatorio.tex,"tronco da Thwaites é de 64--87\,\ma{} em 2","max(caixa_medida(), travessia_0a5('com','tronco'), periodo('total','com','tronco','0–5 km pond.'), periodo('p12','com','tronco','0–5 km pond.'))",87,0,"DIV-01: limite superior 87 sem origem; o maior valor citado é 86,0 (caixa, porta medida)"
 faixa_6487_dos.md348,docs/metodos/metodos.md,primeiros 5 km fica em 64–87 m/a por doi,"max(caixa_medida(), travessia_0a5('com','tronco'), periodo('total','com','tronco','0–5 km pond.'), periodo('p12','com','tronco','0–5 km pond.'))",87,0,"DIV-01: limite superior 87 sem origem; o maior valor citado é 86,0 (caixa, porta medida)"
@@ -208,8 +208,8 @@ alt_Lsem_dos.md,docs/metodos/metodos.md,L = 25 ± 30 km,"alt_curva('total','sem'
 alt_sLsem_dos.md,docs/metodos/metodos.md,L = 25 ± 30 km,"alt_curva('total','sem','sig_L')",30,0,"DIV-07: sig_L = 29,46 → 29"
 alt_n462,docs/metodos/metodos.md,462 células,"alt_curva('total','com','n')",462,0,
 alt_p1_valida,docs/metodos/metodos.md,"Aplicada a p1 e p2, a curva também não detecta mudança.","bool(alt_curva('p1','com','curva_valida'))",True,,"DIV-18: omissão, não erro: o texto não diz que a curva de p1 passou, mas também não informa que curva_valida=False em p1 (resíduo 10–20 km 2,60 > σ 2,08 m/a)"
-alt_teis_conc_io.tex240,docs/relatorio/relatorio.tex,cai entre as duas versões lagrangianas: concordam,"bool(alt_caixa('TEIS','com','concorda')) or bool(alt_caixa('TEIS','sem','concorda'))",True,,"DIV-03: metodos_alternativos_caixa.csv concorda=False; |dif| = 14,9 > 9,1 (com) e 11,4 > 4,2 (sem); 'cair entre as versões' não é o critério do L8"
-alt_teis_conc_dos.md253,docs/metodos/metodos.md,a caixa concorda com o lagrangiano (25 ± 3),"bool(alt_caixa('TEIS','com','concorda')) or bool(alt_caixa('TEIS','sem','concorda'))",True,,"DIV-03: metodos_alternativos_caixa.csv concorda=False; |dif| = 14,9 > 9,1 (com) e 11,4 > 4,2 (sem); 'cair entre as versões' não é o critério do L8"
+alt_teis_conc_io.tex240,docs/relatorio/relatorio.tex,cai entre as duas versões lagrangianas: concordam,"bool(alt_caixa('TEIS','com','concorda')) or bool(alt_caixa('TEIS','sem','concorda'))",True,,"DIV-03: metodos_alternativos_caixa.csv concorda=False; |dif| = 14,9 > 9,1 (com) e 11,4 > 4,2 (sem); 'cair entre as versões' não é o critério de concordância dos métodos alternativos"
+alt_teis_conc_dos.md253,docs/metodos/metodos.md,a caixa concorda com o lagrangiano (25 ± 3),"bool(alt_caixa('TEIS','com','concorda')) or bool(alt_caixa('TEIS','sem','concorda'))",True,,"DIV-03: metodos_alternativos_caixa.csv concorda=False; |dif| = 14,9 > 9,1 (com) e 11,4 > 4,2 (sem); 'cair entre as versões' não é o critério de concordância dos métodos alternativos"
 lingua_lt34_dos.md,docs/metodos/metodos.md,língua inteira 34,"lingua_sens('total','língua toda','m_media')",34,0,
 lingua_lt34_io.tex,docs/relatorio/relatorio.tex,"média da língua coerente é de 34\,\ma{} e o","lingua_sens('total','língua toda','m_media')",34,0,
 lingua_71_dos.md207,docs/metodos/metodos.md,"língua), com correção: 0–5 km 71 m/a (45 sem","lingua_sens('total','0–5 km','m_media')",71,0,
@@ -253,14 +253,14 @@ hidro_57_io.tex134,docs/relatorio/relatorio.tex,"de 163 para 69\,m, redução de
 hidro_2v_io.tex134,docs/relatorio/relatorio.tex,2 voos de validação,"hidro_coerente('0–5 km','n_voos_val')",2,0,
 hidro_57_dos.md136,docs/metodos/metodos.md,RMS cai de 163 para 69 m (57 %) nos 2 vo,"100*hidro_coerente('0–5 km','reducao')",57,0,
 hidro_2v_dos.md136,docs/metodos/metodos.md,2 voos de validação,"hidro_coerente('0–5 km','n_voos_val')",2,0,
-met_rms,docs/metodos/metodos.md,erro RMS cai de 163 para 69 m,"abs(hidro_coerente('0–5 km','erro_sem_corr')) == abs(hidro_coerente('0–5 km','dH_val_mediano'))",False,,DIV-13: metodos chama de 'RMS' um erro que na tabela é |mediana| (critério do pré-registro: 'erro absoluto mediano')
+met_rms,docs/metodos/metodos.md,erro RMS cai de 163 para 69 m,"abs(hidro_coerente('0–5 km','erro_sem_corr')) == abs(hidro_coerente('0–5 km','dH_val_mediano'))",False,,DIV-13: metodos chama de 'RMS' um erro que na tabela é |mediana| (critério declarado: 'erro absoluto mediano')
 rel146_35,docs/relatorio/relatorio.tex,"5--10\,km, piora o erro (de 35 para 110\,m","hidro_coerente('5–10 km','erro_sem_corr')",35,0,
 rel146_110,docs/relatorio/relatorio.tex,"piora o erro (de 35 para 110\,m) e falha","hidro_coerente('5–10 km','erro_com_corr')",110,0,
 met_m90,docs/metodos/metodos.md,a calibração dá um viés de −90 m,"hidro_coerente('0–5 km','dH_cal_mediano')",-90,0,
 met_268,docs/metodos/metodos.md,"2,68 milhões",consistencia('n4')/1e6,2.68,2,
 met_353,docs/metodos/metodos.md,"A base de espessura tem 3,53",consistencia('n10_ate2024')/1e6,3.53,2,
 met_298_4,docs/metodos/metodos.md,mediana 4 m e p95 117 m,consistencia('desloc_x19_mediana_m'),4,0,
-linha_met_tr_min,docs/metodos/metodos.md,"passa no tronco em todos os anos (0,6–0,8 %)","100*linha_composta_faixa('tronco','frac_gt10_composta','min')",0.6,1,"DIV-12: mínimo do tronco é 0,34 % (2021); a tabela do pré-registro omite 2020 e 2021"
+linha_met_tr_min,docs/metodos/metodos.md,"passa no tronco em todos os anos (0,6–0,8 %)","100*linha_composta_faixa('tronco','frac_gt10_composta','min')",0.6,1,"DIV-12: mínimo do tronco é 0,34 % (2021); o texto omite 2020 e 2021"
 linha_met_tr_max,docs/metodos/metodos.md,"(0,6–0,8 %)","100*linha_composta_faixa('tronco','frac_gt10_composta','max')",0.8,1,
 linha_met_te_min,docs/metodos/metodos.md,"na TEIS fica em 1,7–3,4 %","100*linha_composta_faixa('TEIS','frac_gt10_composta','min')",1.7,1,"DIV-12: mínimo da TEIS é 1,04 % (2020)"
 linha_met_te_max,docs/metodos/metodos.md,"1,7–3,4 %","100*linha_composta_faixa('TEIS','frac_gt10_composta','max')",3.4,1,

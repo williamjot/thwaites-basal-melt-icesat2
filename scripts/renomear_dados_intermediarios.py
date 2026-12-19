@@ -6,8 +6,8 @@ células) tinham um prefixo de etapa no nome. O código passou a usar o assunto 
 faz a mesma troca nos arquivos de uma máquina com dados de nome antigo. Só renomeia: não lê nem
 regrava conteúdo, e não sobrescreve um arquivo que já exista com o nome novo.
 
-Sem `--aplicar`, só mostra o que faria. O `thwaites-melange-crevasses` lê alguns desses arquivos e
-precisa usar os nomes novos depois.
+Sem `--aplicar`, só mostra o que faria. Os repositórios irmãos (`thwaites-crevasses` e
+`thwaites-melange`) leem alguns desses arquivos e usam os nomes novos.
 
 Uso (da raiz do repositório):
     python scripts/renomear_dados_intermediarios.py            # mostra as trocas

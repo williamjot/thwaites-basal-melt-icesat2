@@ -142,7 +142,7 @@ ilhas no cálculo de d, e exclusão de pontos a menos de 2 km de ilhas de ancora
 - Primeira versão: o radar estava lido com a variável ELEVATION em vez de SURFACE. Depois de
   corrigido, a curva só passa no critério de validação em 0–5 km.
 - Versão coerente: só pontos sobre gelo coerente. Em 0–5 km a calibração dá um viés de −90 m, e o
-  erro RMS cai de 163 para 69 m (57 %) nos 2 voos de validação, o que passa no critério. Em 5–10 km
+  erro absoluto mediano cai de 163 para 69 m (57 %) nos 2 voos de validação, o que passa no critério. Em 5–10 km
   a curva reprova.
 - Erro estrutural restante: ±150 m (cerca de 30 % da espessura perto da linha).
 
@@ -169,7 +169,7 @@ a ± 2, dentro de 2016–2025), as partes de outros anos a mais de 5 km da linha
 calculada em raster de 100 m.
 
 Critério: fração da grade (|d| < 20 km) com |d_a − d_ref| > 10 km abaixo de 2 % em todo ano.
-Resultado: passa no tronco em todos os anos (0,6–0,8 %); na TEIS fica em 1,7–3,4 %, com reprovação
+Resultado: passa no tronco em todos os anos (0,3–0,8 %); na TEIS fica em 1,0–3,4 %, com reprovação
 leve em 2023–2025. O resíduo da TEIS tem o mesmo tamanho do da linha de 2025 sem composição
 (3,2 %), que já cobre a TEIS inteira, e vem de diferenças reais entre as linhas. Cerca de 3 % das
 células da TEIS em 2023–2025 podem cair na faixa de distância errada.
@@ -253,12 +253,14 @@ Script `comparar_metodos_derretimento.py`.
 Curva m(d) = m∞ + A·exp(−d/L). Ajuste por mínimos quadrados nas células da língua, com σ por
 jackknife. A curva vale se σ_L < L e o resíduo por faixa for menor que o σ da faixa. Resultado com
 correção (462 células): m∞ = 15 ± 9, A = 84, L = 8,0 ± 3,3 km; média 0–5 km 77 ± 12 m/a, média
-0–20 km 45 ± 4. O valor em d = 0 (98 ± 23) é extrapolação. Sem a correção a curva não passa
-(L = 25 ± 30 km). Aplicada a p1 e p2, a curva também não detecta mudança.
+0–20 km 45 ± 4. O valor em d = 0 (99 ± 23) é extrapolação. Sem a correção a curva não passa
+(L = 25 ± 29 km). Aplicada a p1 e p2, a curva também não detecta mudança (em p1 o ajuste não passa
+no critério de resíduo em 10–20 km: 2,60 > σ = 2,08 m/a).
 
 Caixa euleriana. O derretimento do tronco pela caixa de balanço do projeto irmão (fluxo de porta,
 R_M = 5 km, espessura medida pelo ICESat-2) dividido por ρi e pela área flutuante. Os dois métodos
-compartilham só o ICESat-2. Na TEIS a caixa concorda com o lagrangiano (25 ± 3). No tronco, a coluna
+compartilham só o ICESat-2. Na TEIS a caixa (25 ± 3 m/a) fica entre as duas versões lagrangianas,
+mas não passa no critério formal de concordância contra nenhuma delas isoladamente. No tronco, a coluna
 `m_caixa` de `metodos_alternativos_caixa.csv` divide pela área da união das linhas e dá 137 ± 15
 m/a; com a área flutuante de cada ano, a conversão correta, o tronco fica em 64–86 m/a (seção 12).
 
@@ -277,7 +279,7 @@ e o ajuste da parcela usa só as observações depois da travessia.
   hidrostática é uma suposição.
 
 Resultado (701 mil segmentos, 47 % de parcelas apoiadas em 2019), tronco com/sem correção: 0–1 km
-81/87, 1–2 km 72/82, 2–3 km 63/66, 3–5 km 77/56, 5–8 km 69/44, 8–12 km 48/42, 12–20 km 33/32 m/a.
+81/87, 1–2 km 72/82, 2–3 km 63/66, 3–5 km 77/56, 5–8 km 68/44, 8–12 km 48/42, 12–20 km 33/32 m/a.
 Média 0–5 km ponderada por km: 74 ± 7 (69 ± 9 sem correção). TEIS 0–5 km: 23 ± 5 e 19 ± 5. Abaixo
 de 3 km os valores com e sem correção concordam. Durações de 1 e 2 anos dão o mesmo resultado
 (duração mediana do ajuste 3,3–4,6 anos). O máximo fica junto à linha e a escala de decaimento é de
@@ -349,9 +351,11 @@ Teste das sub-caixas:
 
 A parte apoiada fecha em zero, então a porta de terra, o H do BedMachine, o ITS_LIVE e o dM/dt
 euleriano não criam desequilíbrio. Com a área corrigida, o tronco 0–5 km dá 86 ± 10 m/a com a porta
-de mar medida pelo ICESat-2 (47,6 Gt/a) e 64 ± 10 m/a com a porta do BedMachine (35,4 Gt/a). Os dois
-cenários concordam com o lagrangiano (74 ± 7, 73 ± 11 e 84 ± 8). O derretimento do tronco nos
-primeiros 5 km fica em 64–87 m/a por dois métodos independentes.
+de mar medida pelo ICESat-2 (47,6 Gt/a) e 64 ± 10 m/a com a porta do BedMachine (35,4 Gt/a). A porta
+de mar medida (86 ± 10) concorda com todas as versões lagrangianas (74 ± 7, 73 ± 11 e 84 ± 8); a
+porta do BedMachine (64 ± 10) concorda com a travessia (74 ± 7) e p12 (73 ± 11), mas fica abaixo do
+total 2019–2026,7 (84 ± 8). O derretimento do tronco nos primeiros 5 km fica em 64–86 m/a por dois
+métodos independentes.
 
 Consequência para o projeto irmão: os totais em Gt/a não mudam, mas o rótulo R_M = 5 km mede a
 partir da borda externa de uma faixa de linhas de cerca de 400 km², e qualquer conversão para m/a

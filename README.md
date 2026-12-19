@@ -166,7 +166,7 @@ e os testes que falharam estão em `docs/metodos/metodos.md`.
 | Tronco, 0–5 km, 2019.0–2026.7 (com / sem a correção de espessura) | 84 ± 8 / 78 ± 4 | `estimar_derretimento_por_periodo` |
 | Caixa de fluxo do tronco, 0–5 km, porta marinha medida / porta BedMachine | 86 ± 10 / 64 ± 10 | `dividir_caixa_fluxo` |
 | TEIS, 0–20 km, 2019.0–2026.7 | 10 ± 3 | `estimar_derretimento_por_periodo` |
-| Mudança detectada: tronco 8–20 km, 2024–26 menos 2021.5–24 | −32 ± 10 | `estimar_derretimento_por_periodo` |
+| Mudança detectada: tronco 8–20 km, 2024–26 menos 2021.5–24 (p3 condicional: σ_jk > 50 % da média) | −32 ± 10 | `estimar_derretimento_por_periodo` |
 | Mudança detectada: TEIS 0–20 km, 2021.5–24 menos 2019–21.5 | −6 ± 2 | `estimar_derretimento_por_periodo` |
 
 As estimativas lagrangiana e da caixa de fluxo do tronco concordam quando a caixa usa a área

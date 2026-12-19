@@ -31,6 +31,7 @@ ORIGENS = {
                              "arquivo/experimentos/linha_aterramento/comum/caixa_aterramento.py"],
     "massa_firn_gia.py": ["src/thwaites_dyn/massa/firn_gia.py"],
     "massa_entrada_saida.py": ["src/thwaites_dyn/massa/entrada_saida.py"],
+    "estatistica.py": ["src/thwaites_dyn/estatistica.py"],
 }
 TROCAS = {  # (texto na origem) -> (texto na cópia), só para balanco
     "    from thwaites_dyn.massa import firn_gia as m08\n    from thwaites_dyn.massa import entrada_saida as m09\n":

@@ -59,7 +59,7 @@ d_tr820_metodo311,docs/metodos/metodos.md,−32 ± 10,"periodo_delta('p3−p2','
 d_tr820_sig_metodo311,docs/metodos/metodos.md,−32 ± 10,"periodo_delta('p3−p2','com','tronco','8–20 km','sig_delta')",10,0,
 d_tr820_metodo362,docs/metodos/metodos.md,−32 ± 10,"periodo_delta('p3−p2','com','tronco','8–20 km')",-32,0,
 d_tr820_sig_metodo362,docs/metodos/metodos.md,−32 ± 10,"periodo_delta('p3−p2','com','tronco','8–20 km','sig_delta')",10,0,
-d_tr820_p3_medida,README.md,"Mudança detectada: tronco 8–20 km, 2024–26 menos 2021.5–24","bool(periodo('p3','com','tronco','8–20 km','medida'))",True,,"DIV-04: p3 do tronco 8–20 km tem medida=False (σ_jk 9,4 de 15,5 = 60 % > 50 %, critério de medida do derretimento por período)"
+d_tr820_p3_medida,README.md,"p3 condicional: σ_jk > 50 % da média","bool(periodo('p3','com','tronco','8–20 km','medida'))",False,,
 d_teis_README95,README.md,−6 ± 2,"periodo_delta('p2−p1','com','TEIS','0–20 km')",-6,0,
 d_teis_sig_README95,README.md,−6 ± 2,"periodo_delta('p2−p1','com','TEIS','0–20 km','sig_delta')",2,0,
 d_teis_relato27,docs/relatorio/relatorio.tex,a altura do ICESat-2 (ATL06) é converti,"periodo_delta('p2−p1','com','TEIS','0–20 km')",-6,0,
@@ -96,17 +96,17 @@ d_tr820_p31,docs/metodos/metodos.md,p3 − p1 = −19 ± 9,"periodo_delta('p3−
 d_tr820_p31_sig,docs/metodos/metodos.md,p3 − p1 = −19 ± 9,"periodo_delta('p3−p1','com','tronco','8–20 km','sig_delta')",9,0,
 d_teis38_dos.md313,docs/metodos/metodos.md,3–8 km −17 ± 5,"periodo_delta('p2−p1','com','TEIS','3–8 km')",-17,0,
 d_teis38_sig_dos.md313,docs/metodos/metodos.md,3–8 km −17 ± 5,"periodo_delta('p2−p1','com','TEIS','3–8 km','sig_delta')",5,0,
-n_deteccoes,docs/relatorio/relatorio.tex,"(p1, p2) para 32\,\ma{} (p3); a divergê","int(tab('derretimento_periodo_delta.csv').query(""correcao=='com' and div=='p' and detectada"").shape[0])",3,,"DIV-05: há 10 linhas detectada=True; TEIS 8–12 km p3−p1 (−7,3 ± 3,0) não aparece em nenhum texto"
+n_deteccoes,docs/relatorio/relatorio.tex,"Ao todo, 10 combinações faixa $\times$ par passam no critério","int(tab('derretimento_periodo_delta.csv').query(""correcao=='com' and div=='p' and detectada"").shape[0])",10,,
 lim020_p2−p1,docs/metodos/metodos.md,"35 (p2−p1), 18","periodo_delta('p2−p1','com','tronco','0–20 km','lim_2sig')",35,0,
 lim020_p3−p2,docs/metodos/metodos.md,"35 (p2−p1), 18 (p3−p2) e 1","periodo_delta('p3−p2','com','tronco','0–20 km','lim_2sig')",18,0,
 lim020_p3−p1,docs/metodos/metodos.md,"35 (p2−p1), 18 (p3−p2) e 19 (p3−p1) m/a","periodo_delta('p3−p1','com','tronco','0–20 km','lim_2sig')",19,0,
 lim05_p2−p1,docs/metodos/metodos.md,"em 0–5 km: 47, 19 e 33","periodo_delta('p2−p1','com','tronco','0–5 km pond.','lim_2sig')",47,0,
 lim05_p3−p2,docs/metodos/metodos.md,"em 0–5 km: 47, 19 e 33","periodo_delta('p3−p2','com','tronco','0–5 km pond.','lim_2sig')",19,0,
 lim05_p3−p1,docs/metodos/metodos.md,"em 0–5 km: 47, 19 e 33","periodo_delta('p3−p1','com','tronco','0–5 km pond.','lim_2sig')",33,0,
-lim_rel_min,docs/relatorio/relatorio.tex,"o limite de detecção é de 19 a 47\,\ma{}","min(periodo_delta(p,'com','tronco',f,'lim_2sig') for p in ['p2−p1','p3−p2','p3−p1'] for f in ['0–20 km','0–5 km pond.'])",19,0,"DIV-15: o mínimo é 17,9 (0–20 km, p3−p2) → 18, não 19"
+lim_rel_min,docs/relatorio/relatorio.tex,"o limite de detecção é de 18 a 47\,\ma{}","min(periodo_delta(p,'com','tronco',f,'lim_2sig') for p in ['p2−p1','p3−p2','p3−p1'] for f in ['0–20 km','0–5 km pond.'])",18,0,
 lim_teis_min,docs/metodos/metodos.md,na TEIS 0–20 km: 5–9 m/a,"min(periodo_delta(p,'com','TEIS','0–20 km','lim_2sig') for p in ['p2−p1','p3−p2','p3−p1'])",5,0,
 lim_teis_max,docs/metodos/metodos.md,na TEIS 0–20 km: 5–9 m/a,"max(periodo_delta(p,'com','TEIS','0–20 km','lim_2sig') for p in ['p2−p1','p3−p2','p3−p1'])",9,0,
-lim_01_gt40,docs/relatorio/relatorio.tex,"junto à linha do tronco, a menor diferença detectável passa de 40","min(periodo_delta(p,'com','tronco','0–1 km','lim_2sig') for p in ['p2−p1','p3−p2','p3−p1']) > 40",True,,"DIV-16: lim_2sig do tronco 0–1 km p2−p1 = 37,9 < 40"
+lim_01_gt40,docs/relatorio/relatorio.tex,"junto à linha do tronco (0--1\,km), a menor diferença detectável é de 38 a 54","min(periodo_delta(p,'com','tronco','0–1 km','lim_2sig') for p in ['p2−p1','p3−p2','p3−p1'])",38,0,
 per05_p1_dos.md307,docs/metodos/metodos.md,"do tronco. Por período: p1 74 ± 17, p2 54","periodo('p1','com','tronco','0–5 km pond.')",74,0,
 per05_p2_dos.md307,docs/metodos/metodos.md,"Por período: p1 74 ± 17, p2 54 ± 17, p3 68","periodo('p2','com','tronco','0–5 km pond.')",54,0,
 per05_p3_dos.md307,docs/metodos/metodos.md,"p1 74 ± 17, p2 54 ± 17, p3 68 ± 14 (com c","periodo('p3','com','tronco','0–5 km pond.')",68,0,
@@ -117,7 +117,7 @@ per05_p1_sig,docs/metodos/metodos.md,"p1 74 ± 17, p2 54 ± 17","periodo('p1','c
 per05_p2_sig,docs/metodos/metodos.md,"p1 74 ± 17, p2 54 ± 17","periodo('p2','com','tronco','0–5 km pond.','sig_jk')",17,0,
 p12_rel_p2_01,docs/relatorio/relatorio.tex,"em 0--1\,km no p2 (10\,$\pm$\,15\","periodo('p2','com','tronco','0–1 km')",10,0,
 p2_01_sig,docs/relatorio/relatorio.tex,"em 0--1\,km no p2 (10\,$\pm$\,15\,\ma{}) faz","periodo('p2','com','tronco','0–1 km','sig_jk')",15,0,
-rel_1020_p3_min,docs/relatorio/relatorio.tex,"quilômetros e cai para 30--50\,\ma{}","min(periodo(p,'com','tronco',f) for p in ['p1','p2','p3'] for f in ['8–12 km','12–20 km'])",30,0,"DIV-14: p3 dá 17 (8–12 km) e 13 (12–20 km), abaixo de 30; p2 12–20 km dá 59"
+rel_1020_p3_min,docs/relatorio/relatorio.tex,"para 13--17\,\ma{} em p3","min(periodo(p,'com','tronco',f) for p in ['p1','p2','p3'] for f in ['8–12 km','12–20 km'])",13,0,
 p12_dos.md305,docs/metodos/metodos.md,p12 73 ± 11,"periodo('p12','com','tronco','0–5 km pond.')",73,0,
 p12_sig_dos.md305,docs/metodos/metodos.md,p12 73 ± 11,"periodo('p12','com','tronco','0–5 km pond.','sig_jk')",11,0,
 p12_dos.md347,docs/metodos/metodos.md,p12 73 ± 11,"periodo('p12','com','tronco','0–5 km pond.')",73,0,
@@ -127,10 +127,10 @@ p12_sem_sig,docs/metodos/metodos.md,70 ± 10,"periodo('p12','sem','tronco','0–
 p3c_menos_io.tex298,docs/relatorio/relatorio.tex,"de uma janela mais curta (40\,\% menos c","100*(1 - periodo('p3c','com','tronco','0–5 km pond.','n_cel')/periodo('p3','com','tronco','0–5 km pond.','n_cel'))",40,-1,
 p3c_menos_dos.md322,docs/metodos/metodos.md,efeito da janela mais curta (40 %,"100*(1 - periodo('p3c','com','tronco','0–5 km pond.','n_cel')/periodo('p3','com','tronco','0–5 km pond.','n_cel'))",40,-1,
 periodo_0_conc_dos.md293,docs/metodos/metodos.md,"70,6 %",100*periodo_origem('concordancia'),70.6,1,
-caixa_conc_bm_total_met,docs/metodos/metodos.md,"cenários concordam com o lagrangiano (74 ± 7, 73 ± 11 e 84 ± 8)","abs(caixa_bm() - periodo('total','com','tronco','0–5 km pond.')) < caixa_bm_sig() + periodo('total','com','tronco','0–5 km pond.','sig_jk')",True,,"DIV-02: erro de texto contra o total: 64 ± 10 (BedMachine) contra 84 ± 8 (total) dá |dif| = 20,2 > 17,9, não concorda; o critério de concordância, contra a travessia da linha, passa"
-faixa_6487_io.tex322,docs/relatorio/relatorio.tex,"número do tronco fica em 64--87\,\ma{}.","max(caixa_medida(), travessia_0a5('com','tronco'), periodo('total','com','tronco','0–5 km pond.'), periodo('p12','com','tronco','0–5 km pond.'))",87,0,"DIV-01: limite superior 87 sem origem; o maior valor citado é 86,0 (caixa, porta medida)"
-faixa_6487_io.tex345,docs/relatorio/relatorio.tex,"tronco da Thwaites é de 64--87\,\ma{} em 2","max(caixa_medida(), travessia_0a5('com','tronco'), periodo('total','com','tronco','0–5 km pond.'), periodo('p12','com','tronco','0–5 km pond.'))",87,0,"DIV-01: limite superior 87 sem origem; o maior valor citado é 86,0 (caixa, porta medida)"
-faixa_6487_dos.md348,docs/metodos/metodos.md,primeiros 5 km fica em 64–87 m/a por doi,"max(caixa_medida(), travessia_0a5('com','tronco'), periodo('total','com','tronco','0–5 km pond.'), periodo('p12','com','tronco','0–5 km pond.'))",87,0,"DIV-01: limite superior 87 sem origem; o maior valor citado é 86,0 (caixa, porta medida)"
+caixa_conc_bm_total_met,docs/metodos/metodos.md,"porta do BedMachine (64 ± 10) concorda com a travessia (74 ± 7) e p12 (73 ± 11)","abs(caixa_bm() - travessia_0a5('com','tronco')) < caixa_bm_sig() + travessia_0a5('com','tronco','sig')",True,,
+faixa_6487_io.tex322,docs/relatorio/relatorio.tex,"número do tronco fica em 64--86\,\ma{}.","max(caixa_medida(), travessia_0a5('com','tronco'), periodo('total','com','tronco','0–5 km pond.'), periodo('p12','com','tronco','0–5 km pond.'))",86,0,
+faixa_6487_io.tex345,docs/relatorio/relatorio.tex,"tronco da Thwaites é de 64--86\,\ma{} em 2","max(caixa_medida(), travessia_0a5('com','tronco'), periodo('total','com','tronco','0–5 km pond.'), periodo('p12','com','tronco','0–5 km pond.'))",86,0,
+faixa_6487_dos.md348,docs/metodos/metodos.md,primeiros 5 km fica em 64–86 m/a por dois,"max(caixa_medida(), travessia_0a5('com','tronco'), periodo('total','com','tronco','0–5 km pond.'), periodo('p12','com','tronco','0–5 km pond.'))",86,0,
 faixa_6486_rel27,docs/relatorio/relatorio.tex,"euleriana independente dá 64--86\,\ma{} depo",caixa_medida(),86,0,
 area_med_io.tex242,docs/relatorio/relatorio.tex,"de cada ano é, em média, 604\,km$^2$ (fa",area_caixa('area_flut_km2'),604,0,
 area_min_io.tex242,docs/relatorio/relatorio.tex,"571--665\,km$^2$","area_caixa('area_flut_km2','min')",571,0,
@@ -173,7 +173,7 @@ apoiada_s_io.tex244,docs/relatorio/relatorio.tex,"fecha em $M_b = 0{,}7 \pm 4{,}
 junto_33de35,docs/relatorio/relatorio.tex,"na sub-caixa junto à linha (33 de 35\,\Gta","cx('junto_RM5_tronco','M_b')",33,0,
 rm5_35,docs/relatorio/relatorio.tex,"junto à linha (33 de 35\,\Gta{}). \","cx('RM5_tronco','M_b')",35,0,
 chi2_const,docs/relatorio/relatorio.tex,o teste $\chi^2$ não rejeita um valor constante,"cx('RM5_tronco','p_var') > 0.05",True,,
-travessia_58_met,docs/metodos/metodos.md,5–8 km 69/44,"travessia('com','tronco','5–8 km')",69,0,"DIV-10: travessia 5–8 km com correção = 68,49 → 68, texto 69"
+travessia_58_met,docs/metodos/metodos.md,5–8 km 68/44,"travessia('com','tronco','5–8 km')",68,0,
 travessia_sem05_dos.md271,docs/metodos/metodos.md,69 ± 9 sem correção,"travessia_0a5('sem','tronco')",69,0,
 travessia_sem05_sig_dos.md271,docs/metodos/metodos.md,69 ± 9,"travessia_0a5('sem','tronco','sig')",9,0,
 travessia_sem05_io.tex226,docs/relatorio/relatorio.tex,"é de 74\,$\pm$\,7\,\ma{} (69\,$\pm$\,9 s","travessia_0a5('sem','tronco')",69,0,
@@ -202,14 +202,14 @@ alt_05_dos.md246,docs/metodos/metodos.md,77 ± 12,"alt_curva('total','com','m_0_
 alt_05s_dos.md246,docs/metodos/metodos.md,77 ± 12,"alt_curva('total','com','sig_m_0_5')",12,0,
 alt_020_dos.md,docs/metodos/metodos.md,0–20 km 45 ± 4,"alt_curva('total','com','m_0_20')",45,0,
 alt_020s_dos.md,docs/metodos/metodos.md,45 ± 4,"alt_curva('total','com','sig_m_0_20')",4,0,
-alt_m0_dos.md,docs/metodos/metodos.md,98 ± 23,"alt_curva('total','com','m0')",98,0,"DIV-06: m0 = 98,54 → 99"
-alt_m0s_dos.md,docs/metodos/metodos.md,98 ± 23,"alt_curva('total','com','sig_m0')",23,0,
-alt_Lsem_dos.md,docs/metodos/metodos.md,L = 25 ± 30 km,"alt_curva('total','sem','L')",25,0,
-alt_sLsem_dos.md,docs/metodos/metodos.md,L = 25 ± 30 km,"alt_curva('total','sem','sig_L')",30,0,"DIV-07: sig_L = 29,46 → 29"
+alt_m0_dos.md,docs/metodos/metodos.md,99 ± 23,"alt_curva('total','com','m0')",99,0,
+alt_m0s_dos.md,docs/metodos/metodos.md,99 ± 23,"alt_curva('total','com','sig_m0')",23,0,
+alt_Lsem_dos.md,docs/metodos/metodos.md,L = 25 ± 29 km,"alt_curva('total','sem','L')",25,0,
+alt_sLsem_dos.md,docs/metodos/metodos.md,L = 25 ± 29 km,"alt_curva('total','sem','sig_L')",29,0,
 alt_n462,docs/metodos/metodos.md,462 células,"alt_curva('total','com','n')",462,0,
-alt_p1_valida,docs/metodos/metodos.md,"Aplicada a p1 e p2, a curva também não detecta mudança.","bool(alt_curva('p1','com','curva_valida'))",True,,"DIV-18: omissão, não erro: o texto não diz que a curva de p1 passou, mas também não informa que curva_valida=False em p1 (resíduo 10–20 km 2,60 > σ 2,08 m/a)"
-alt_teis_conc_io.tex240,docs/relatorio/relatorio.tex,cai entre as duas versões lagrangianas: concordam,"bool(alt_caixa('TEIS','com','concorda')) or bool(alt_caixa('TEIS','sem','concorda'))",True,,"DIV-03: metodos_alternativos_caixa.csv concorda=False; |dif| = 14,9 > 9,1 (com) e 11,4 > 4,2 (sem); 'cair entre as versões' não é o critério de concordância dos métodos alternativos"
-alt_teis_conc_dos.md253,docs/metodos/metodos.md,a caixa concorda com o lagrangiano (25 ± 3),"bool(alt_caixa('TEIS','com','concorda')) or bool(alt_caixa('TEIS','sem','concorda'))",True,,"DIV-03: metodos_alternativos_caixa.csv concorda=False; |dif| = 14,9 > 9,1 (com) e 11,4 > 4,2 (sem); 'cair entre as versões' não é o critério de concordância dos métodos alternativos"
+alt_p1_valida,docs/metodos/metodos.md,"em p1 o ajuste não passa","bool(alt_curva('p1','com','curva_valida'))",False,,
+alt_teis_conc_io.tex240,docs/relatorio/relatorio.tex,não passa no critério formal de concordância,"bool(alt_caixa('TEIS','com','concorda')) or bool(alt_caixa('TEIS','sem','concorda'))",False,,
+alt_teis_conc_dos.md253,docs/metodos/metodos.md,não passa no critério formal de concordância,"bool(alt_caixa('TEIS','com','concorda')) or bool(alt_caixa('TEIS','sem','concorda'))",False,,
 lingua_lt34_dos.md,docs/metodos/metodos.md,língua inteira 34,"lingua_sens('total','língua toda','m_media')",34,0,
 lingua_lt34_io.tex,docs/relatorio/relatorio.tex,"média da língua coerente é de 34\,\ma{} e o","lingua_sens('total','língua toda','m_media')",34,0,
 lingua_71_dos.md207,docs/metodos/metodos.md,"língua), com correção: 0–5 km 71 m/a (45 sem","lingua_sens('total','0–5 km','m_media')",71,0,
@@ -251,19 +251,19 @@ hidro_163_dos.md136,docs/metodos/metodos.md,163 para 69 m,"hidro_coerente('0–5
 hidro_69_dos.md136,docs/metodos/metodos.md,163 para 69 m,"hidro_coerente('0–5 km','erro_com_corr')",69,0,
 hidro_57_io.tex134,docs/relatorio/relatorio.tex,"de 163 para 69\,m, redução de 57\,\%, com só","100*hidro_coerente('0–5 km','reducao')",57,0,
 hidro_2v_io.tex134,docs/relatorio/relatorio.tex,2 voos de validação,"hidro_coerente('0–5 km','n_voos_val')",2,0,
-hidro_57_dos.md136,docs/metodos/metodos.md,RMS cai de 163 para 69 m (57 %) nos 2 vo,"100*hidro_coerente('0–5 km','reducao')",57,0,
+hidro_57_dos.md136,docs/metodos/metodos.md,erro absoluto mediano cai de 163 para 69 m (57 %) nos 2 vo,"100*hidro_coerente('0–5 km','reducao')",57,0,
 hidro_2v_dos.md136,docs/metodos/metodos.md,2 voos de validação,"hidro_coerente('0–5 km','n_voos_val')",2,0,
-met_rms,docs/metodos/metodos.md,erro RMS cai de 163 para 69 m,"abs(hidro_coerente('0–5 km','erro_sem_corr')) == abs(hidro_coerente('0–5 km','dH_val_mediano'))",False,,DIV-13: metodos chama de 'RMS' um erro que na tabela é |mediana| (critério declarado: 'erro absoluto mediano')
+met_rms,docs/metodos/metodos.md,erro absoluto mediano cai de 163 para 69 m,"abs(hidro_coerente('0–5 km','erro_sem_corr')) == abs(hidro_coerente('0–5 km','dH_val_mediano'))",True,,
 rel146_35,docs/relatorio/relatorio.tex,"5--10\,km, piora o erro (de 35 para 110\,m","hidro_coerente('5–10 km','erro_sem_corr')",35,0,
 rel146_110,docs/relatorio/relatorio.tex,"piora o erro (de 35 para 110\,m) e falha","hidro_coerente('5–10 km','erro_com_corr')",110,0,
 met_m90,docs/metodos/metodos.md,a calibração dá um viés de −90 m,"hidro_coerente('0–5 km','dH_cal_mediano')",-90,0,
 met_268,docs/metodos/metodos.md,"2,68 milhões",consistencia('n4')/1e6,2.68,2,
 met_353,docs/metodos/metodos.md,"A base de espessura tem 3,53",consistencia('n10_ate2024')/1e6,3.53,2,
 met_298_4,docs/metodos/metodos.md,mediana 4 m e p95 117 m,consistencia('desloc_x19_mediana_m'),4,0,
-linha_met_tr_min,docs/metodos/metodos.md,"passa no tronco em todos os anos (0,6–0,8 %)","100*linha_composta_faixa('tronco','frac_gt10_composta','min')",0.6,1,"DIV-12: mínimo do tronco é 0,34 % (2021); o texto omite 2020 e 2021"
-linha_met_tr_max,docs/metodos/metodos.md,"(0,6–0,8 %)","100*linha_composta_faixa('tronco','frac_gt10_composta','max')",0.8,1,
-linha_met_te_min,docs/metodos/metodos.md,"na TEIS fica em 1,7–3,4 %","100*linha_composta_faixa('TEIS','frac_gt10_composta','min')",1.7,1,"DIV-12: mínimo da TEIS é 1,04 % (2020)"
-linha_met_te_max,docs/metodos/metodos.md,"1,7–3,4 %","100*linha_composta_faixa('TEIS','frac_gt10_composta','max')",3.4,1,
+linha_met_tr_min,docs/metodos/metodos.md,"passa no tronco em todos os anos (0,3–0,8 %)","100*linha_composta_faixa('tronco','frac_gt10_composta','min')",0.3,1,
+linha_met_tr_max,docs/metodos/metodos.md,"(0,3–0,8 %)","100*linha_composta_faixa('tronco','frac_gt10_composta','max')",0.8,1,
+linha_met_te_min,docs/metodos/metodos.md,"na TEIS fica em 1,0–3,4 %","100*linha_composta_faixa('TEIS','frac_gt10_composta','min')",1.0,1,
+linha_met_te_max,docs/metodos/metodos.md,"1,0–3,4 %","100*linha_composta_faixa('TEIS','frac_gt10_composta','max')",3.4,1,
 linha_met_32,docs/metodos/metodos.md,"(3,2 %), que já","100*linha_composta('TEIS',2025,'frac_gt10_antes')",3.2,1,
 linha_met_74,docs/metodos/metodos.md,em 74–100 % da TEIS,"100*linha_composta('TEIS',2023,'frac_gt10_antes')",74,0,
 K_io.tex,docs/relatorio/relatorio.tex,"o que dá $K = 9{,}261$. Cada metr",K,9.261,3,

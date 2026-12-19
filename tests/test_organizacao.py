@@ -170,3 +170,24 @@ def test_parametros_recusa_chave_repetida(tmp_path, monkeypatch):
 def test_pastas_antigas_nao_voltaram():
     for velha in ("workflow", "results", "figures", "Report", "resources"):
         assert not (ROOT / velha).exists(), velha
+
+
+# ----------------------------------------------------------------------------- estatística
+REGRESSOES_DA_BIBLIOTECA = {"mqo_ar1", "taxa_janela_movel", "media_anual_janela"}
+
+
+@pytest.mark.parametrize("f", SCRIPTS, ids=_rel)
+def test_script_nao_redefine_regressao_da_biblioteca(f):
+    """Tendência com ciclo anual e AR(1) só em derretimento_basal.estatistica."""
+    arvore = ast.parse(f.read_text(encoding="utf-8"))
+    nomes = {n.name.lstrip("_") for n in ast.walk(arvore) if isinstance(n, ast.FunctionDef)}
+    proibidos = (nomes & REGRESSOES_DA_BIBLIOTECA) | {n for n in nomes if n.endswith("taxa_ar1")}
+    assert not proibidos, f"{_rel(f)} redefine {sorted(proibidos)}: importe de derretimento_basal.estatistica"
+
+
+@pytest.mark.parametrize("f", SCRIPTS, ids=_rel)
+def test_script_nao_monta_a_matriz_de_tendencia_a_mao(f):
+    """Reta mais ciclo anual: matriz_tendencia, mqo_tendencia ou mqo_por_coluna."""
+    texto = f.read_text(encoding="utf-8")
+    assert not re.search(r"(np\.c_\[|column_stack\().*np\.sin\(2 \* np\.pi", texto), (
+        f"{_rel(f)} monta [1, t, sen, cos] à mão: use derretimento_basal.estatistica")

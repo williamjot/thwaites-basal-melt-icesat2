@@ -23,7 +23,8 @@ def test_tabela_nao_vazia_e_com_todas_as_funcoes():
     for par in [("nucleo_lagrangiano.py", "ajuste_plano"), ("nucleo_lagrangiano.py", "div_plano"),
                 ("nucleo_lagrangiano.py", "smb_e_firn"), ("nucleo_lagrangiano.py", "Velocidade"),
                 ("caixa_aterramento.py", "balanco"), ("massa_firn_gia.py", "fac_nas_celulas"),
-                ("massa_entrada_saida.py", "k_s1")]:
+                ("massa_entrada_saida.py", "k_s1"), ("estatistica.py", "mqo_ar1"),
+                ("estatistica.py", "taxa_janela_movel")]:
         assert par in nomes, par
 
 
